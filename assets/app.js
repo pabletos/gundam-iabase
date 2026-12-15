@@ -95,3 +95,26 @@ document.addEventListener('click', async (ev) => {
 });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+// Vista compacta: un botón sobre cada rejilla de kits cambia entre tarjetas y lista, y se acuerda de la elección.
+(() => {
+	const compacta = () => localStorage.getItem('vista') === 'lista';
+	document.querySelectorAll('.rejilla').forEach((rejilla) => {
+		const barra = document.createElement('div');
+		barra.className = 'vista';
+		const boton = document.createElement('button');
+		boton.type = 'button';
+		barra.append(boton);
+		const pintar = () => {
+			rejilla.classList.toggle('compacta', compacta());
+			boton.textContent = compacta() ? '▦ Ver tarjetas' : '☰ Ver lista';
+		};
+		boton.addEventListener('click', () => {
+			localStorage.setItem('vista', compacta() ? 'tarjetas' : 'lista');
+			document.querySelectorAll('.rejilla').forEach((r) => r.classList.toggle('compacta', compacta()));
+			document.querySelectorAll('.vista button').forEach((b) => { b.textContent = compacta() ? '▦ Ver tarjetas' : '☰ Ver lista'; });
+		});
+		rejilla.before(barra);
+		pintar();
+	});
+})();
