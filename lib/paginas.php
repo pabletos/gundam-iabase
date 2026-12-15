@@ -18,12 +18,12 @@ function pag_biblioteca(): never {
 	foreach (filas('SELECT estado, COUNT(*) n FROM coleccion WHERE usuario_id = ? GROUP BY estado', [$uid]) as $f) $cuentas[$f['estado']] = $f['n'];
 	$tengo = array_sum($cuentas) - $cuentas['deseado'];
 	ob_start(); ?>
-	<header class="cabeza"><h1>Mi biblioteca</h1><a href="/explorar" class="btn">⌕ Buscar kits</a></header>
+	<header class="cabeza"><h1>Mi hangar</h1><a href="/nuevo" class="btn primario">Añadir un kit</a></header>
 	<div class="stats">
-		<div><b><?= $tengo ?></b><span>en la estantería</span></div>
-		<div><b><?= $cuentas['montando'] ?></b><span>montando</span></div>
-		<div><b><?= $cuentas['montado'] + $cuentas['pintado'] ?></b><span>terminados</span></div>
-		<div><b><?= $cuentas['deseado'] ?></b><span>deseados</span></div>
+		<div><b><?= $tengo ?></b><span class="chip e-sin_montar">en el hangar</span></div>
+		<div><b><?= $cuentas['montando'] ?></b><span class="chip e-montando">en la mesa</span></div>
+		<div><b><?= $cuentas['montado'] + $cuentas['pintado'] ?></b><span class="chip e-montado">terminados</span></div>
+		<div><b><?= $cuentas['deseado'] ?></b><span class="chip e-deseado">deseados</span></div>
 	</div>
 	<nav class="pestanas">
 		<a href="/" class="<?= $tab === 'mis' ? 'on' : '' ?>">Mis kits</a>
@@ -41,7 +41,7 @@ function pag_biblioteca(): never {
 		$kits = isset(ESTADOS[$filtro]) && $filtro !== 'deseado'
 			? filas('SELECT k.* FROM coleccion c JOIN kits k ON k.id = c.kit_id WHERE c.usuario_id = ? AND c.estado = ? ORDER BY c.actualizado DESC', [$uid, $filtro])
 			: filas("SELECT k.* FROM coleccion c JOIN kits k ON k.id = c.kit_id WHERE c.usuario_id = ? AND c.estado != 'deseado' ORDER BY c.actualizado DESC", [$uid]);
-		echo rejilla($kits, 'Tu biblioteca está lista para su primer kit. <a href="/explorar">Ve a Explorar</a> o <a href="/nuevo">escanea una caja</a>.');
+		echo rejilla($kits, 'El hangar está vacío. Busca tus kits en <a href="/explorar">Explorar</a> o <a href="/nuevo">escanea una caja</a>.');
 		?>
 	<?php elseif ($tab === 'deseos'): ?>
 		<?php
@@ -62,7 +62,7 @@ function pag_biblioteca(): never {
 				<input name="nombre" placeholder="Nueva lista (p. ej. «Para el verano»)" required><button class="btn">Crear</button></form>
 		</div>
 	<?php endif ?>
-	<?php pagina('Biblioteca', ob_get_clean(), '/');
+	<?php pagina('Hangar', ob_get_clean(), '/');
 }
 
 function pag_explorar(): never {
@@ -232,7 +232,7 @@ function form_kit(array $k, string $accion): string {
 function pag_nuevo(): never {
 	$k = $_SESSION['form'] ?? array_intersect_key($_GET, array_flip(['nombre', 'jan'])); unset($_SESSION['form']);
 	$cuerpo = '<header class="cabeza"><h1>Añadir un kit</h1></header>
-		<p class="gris">Escanea el código de barras de la caja o escribe el JAN: si ya está en el catálogo te llevo a su ficha.</p>' . form_kit($k, 'kit_nuevo');
+		<p class="gris">Escanea el código de barras de la caja o escribe el JAN: si el kit ya está en el catálogo, se abre su ficha.</p><div class="caja">' . form_kit($k, 'kit_nuevo') . '</div>';
 	pagina('Añadir', $cuerpo, '/nuevo');
 }
 
@@ -250,7 +250,7 @@ function pag_amigos(): never {
 		<a href="/amigos/<?= urlencode($g['nombre']) ?>" class="amigo">
 			<span class="avatar"><?= h(mb_strtoupper(mb_substr($g['nombre'], 0, 1))) ?></span>
 			<b><?= h($g['nombre']) ?></b>
-			<span><?= (int)$g['tiene'] ?> kits · <?= (int)$g['hechos'] ?> montados · <?= (int)$g['quiere'] ?> deseados</span>
+			<span><?= (int)$g['tiene'] ?> en el hangar, <?= (int)$g['hechos'] ?> terminados, <?= (int)$g['quiere'] ?> deseados</span>
 			<?php if ($g['ias']): ?><small class="gris">IA: <?= h($g['ias']) ?></small><?php endif ?>
 		</a>
 	<?php endforeach ?>

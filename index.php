@@ -22,8 +22,8 @@ if (!yo()) {
 	pagina('Entrar', <<<HTML
 	<form method="post" action="/accion" class="entrar">
 		<img src="/assets/icono.svg" alt="" width="72">
-		<h1>Gundam<b>-IA</b>Base</h1>
-		<p>Las maquetas Bandai de los amigos y sus IAs.</p>
+		<h1>Gundam-IABase</h1>
+		<p>El hangar de maquetas de los amigos y sus IAs.</p>
 		{$c}
 		<input type="hidden" name="a" value="entrar">
 		<label>Usuario<input name="nombre" autocomplete="username" required autofocus></label>
@@ -48,5 +48,5 @@ match (true) {
 	$ruta === '/perfil' => pag_perfil(),
 	$ruta === '/admin' => pag_admin_cargar(),
 	$ruta === '/entrar' => ir('/'),
-	default => (function () { http_response_code(404); pagina('No existe', '<h1>Esa página no existe</h1><p><a href="/">Volver a la biblioteca</a></p>'); })(),
+	default => (function () { http_response_code(404); pagina('No existe', '<h1>Esa página no existe</h1><p><a href="/">Volver al hangar</a></p>'); })(),
 };
