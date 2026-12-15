@@ -38,6 +38,7 @@ function volver(string $defecto = '/'): string {
 
 function fecha_corta(?string $f): string {
 	if (!$f) return '';
+	if (preg_match('/^\d{4}$/', $f)) return $f;
 	$t = strtotime($f . (strlen($f) <= 7 ? '-01' : ''));
 	if (!$t) return h($f);
 	$meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
