@@ -23,7 +23,6 @@ if (!yo()) {
 	<form method="post" action="/accion" class="entrar">
 		<img src="/assets/icono.svg" alt="" width="72">
 		<h1>Gundam-IABase</h1>
-		<p>El hangar de maquetas de los amigos y sus IAs.</p>
 		{$c}
 		<input type="hidden" name="a" value="entrar">
 		<label>Usuario<input name="nombre" autocomplete="username" required autofocus></label>

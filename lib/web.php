@@ -124,7 +124,7 @@ function pagina(string $titulo, string $cuerpo, string $activo = ''): never {
 	header('Content-Type: text/html; charset=utf-8');
 	?><!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title><?= h($titulo) ?> · Gundam-IABase</title>
+<title><?= h($titulo) ?></title>
 <meta name="theme-color" content="#0b1330">
 <link rel="preload" href="/assets/fuentes/chakra-700.woff2" as="font" type="font/woff2" crossorigin><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/assets/icono.svg">
 <link rel="apple-touch-icon" href="/assets/icono-192.png">
@@ -133,7 +133,6 @@ function pagina(string $titulo, string $cuerpo, string $activo = ''): never {
 <script src="/assets/app.js?v=<?= filemtime(RAIZ . '/assets/app.js') ?>" defer></script>
 <script src="/assets/ux.js?v=<?= filemtime(RAIZ . '/assets/ux.js') ?>" defer></script>
 </head><body>
-<div class="cielo" aria-hidden="true"></div>
 <?php if ($u): ?>
 <nav class="lateral">
 	<a href="/" class="marca"><img src="/assets/icono.svg" alt=""><span>Gundam-IABase</span></a>
