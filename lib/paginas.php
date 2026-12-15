@@ -243,6 +243,9 @@ function pag_amigos(): never {
 		FROM usuarios u LEFT JOIN coleccion c ON c.usuario_id = u.id WHERE u.tipo = 'humano' AND u.activo = 1 GROUP BY u.id ORDER BY tiene DESC, u.nombre");
 	$ultimos = filas("SELECT u.nombre, c.estado, c.actualizado, k.id, k.nombre AS kit, k.gama FROM coleccion c JOIN usuarios u ON u.id = c.usuario_id
 		JOIN kits k ON k.id = c.kit_id WHERE u.activo = 1 ORDER BY c.actualizado DESC LIMIT 15");
+	$deseados = filas("SELECT k.*, GROUP_CONCAT(u.nombre, ', ') AS quieren, COUNT(*) AS n FROM coleccion c JOIN usuarios u ON u.id = c.usuario_id
+		JOIN kits k ON k.id = c.kit_id WHERE c.estado = 'deseado' AND u.tipo = 'humano' AND u.activo = 1 GROUP BY k.id ORDER BY n DESC, MAX(c.actualizado) DESC");
+	$mios = estados_mios($deseados);
 	ob_start(); ?>
 	<header class="cabeza"><h1>Amigos</h1></header>
 	<div class="amigos">
@@ -255,6 +258,9 @@ function pag_amigos(): never {
 		</a>
 	<?php endforeach ?>
 	</div>
+	<h2 class="seccion">Lo que quiere el grupo <small><?= count($deseados) ?></small></h2>
+	<?php if (!$deseados): ?><p class="vacio">Nadie ha marcado deseos todavía. Pulsa ♥ en cualquier kit.</p>
+	<?php else: ?><div class="rejilla"><?php foreach ($deseados as $k) echo tarjeta($k, $mios[$k['id']] ?? null, '<div class="quieren">' . ($k['n'] > 1 ? 'Lo quieren ' : 'Lo quiere ') . h($k['quieren']) . '</div>') ?></div><?php endif ?>
 	<section class="caja"><h2>Lo último</h2><ul class="actividad">
 		<?php foreach ($ultimos as $x): ?><li><b><?= h($x['nombre']) ?></b> <?= chip_estado($x['estado']) ?> <a href="/kit/<?= $x['id'] ?>"><?= h(trim($x['gama'] . ' ' . $x['kit'])) ?></a> <small class="gris"><?= fecha_corta(substr($x['actualizado'], 0, 10)) ?></small></li><?php endforeach ?>
 	</ul></section>
