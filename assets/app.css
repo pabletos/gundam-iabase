@@ -173,6 +173,7 @@ details.caja[open] > summary::after { content: " −"; }
 .ico:hover { color: var(--tinta); background: #cfd6e5; }
 .ico.on { background: var(--tinta); color: var(--amarillo); }
 .mejor { font-size: .85rem; color: #17804a; font-weight: 600; }
+.quieren { font-size: .85rem; color: var(--apagado); }
 
 /* el plano técnico de los kits sin foto */
 .plano { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.9);
