@@ -85,11 +85,13 @@ function encaje_titulo(array $k, string $titulo): int {
 	foreach ($nombre as $w) if (!in_array($w, $t, true)) return 0;
 	if (!empty($k['gama'])) {
 		$gama = pasar_a_palabras((string)$k['gama']);
-		foreach ($gama as $w) if (!in_array($w, $t, true)) return 0;
+		// «HG» también es HGCE, HGUC, HGBF…: la tienda pone la línea detrás.
+		foreach ($gama as $w) if (!in_array($w, $t, true) && !($w === 'hg' && array_filter($t, fn($x) => str_starts_with($x, 'hg')))) return 0;
 	}
 	$variante = array_values(array_diff(pasar_a_palabras((string)($k['variante'] ?? '')), ['ver']));
 	foreach ($variante as $w) if (!in_array($w, $t, true)) return 0;
-	foreach (array_intersect($t, PALABRAS_MALAS) as $mala) if (!in_array($mala, $nombre, true)) return 0;
+	$gama = pasar_a_palabras((string)($k['gama'] ?? ''));
+	foreach (array_intersect($t, PALABRAS_MALAS) as $mala) if (!in_array($mala, $nombre, true) && !in_array($mala, $gama, true)) return 0;
 	// Si el kit no es una variante, un título con estas palabras es de otra edición (P-Bandai, Custom, Revive, Clear Color…).
 	if (!$variante) foreach (['revive', 'clear', 'metallic', 'titanium', 'repair', 'lighting', 'limited', 'anniversary', 'vol', 'custom', 'exclusive', 'bandai', 'special',
 		'premium', 'event', 'coating', 'gold', 'ii', 'iii', 'mode', 'type', 'ex', 'full', 'version', 'ver'] as $w) if (in_array($w, $t, true) && !in_array($w, $nombre, true)) return 0;
@@ -97,7 +99,9 @@ function encaje_titulo(array $k, string $titulo): int {
 		$esc = pasar_a_palabras((string)$k['escala']);
 		if (count($esc) === 2 && in_array($esc[0], $t, true) && !in_array($esc[1], $t, true)) return 0;
 	}
-	$extras = count(array_diff($t, $nombre, pasar_a_palabras((string)$k['gama']), $variante));
+	// No penalizan la serie, la escala ni los números de catálogo («1/144», «Nº 03»): los títulos de tienda los llevan casi siempre.
+	$conocidas = array_merge($nombre, $gama, $variante, pasar_a_palabras((string)($k['serie'] ?? '')), pasar_a_palabras((string)($k['escala'] ?? '')), ['the', 'of', 'gundam']);
+	$extras = count(array_filter(array_diff($t, $conocidas), fn($w) => !ctype_digit($w)));
 	return max(1, 100 - $extras * 4);
 }
 
