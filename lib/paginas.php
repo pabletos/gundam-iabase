@@ -301,14 +301,63 @@ function pag_perfil(): never {
 		<form method="post" action="/accion" class="formu"><?= $c ?><input type="hidden" name="a" value="ia_coleccion">
 			<label class="check"><input type="checkbox" name="si" value="1" <?= $u['ia_coleccion'] ? 'checked' : '' ?> onchange="this.form.submit()"> Mis IAs pueden apuntar kits en mi colección</label></form>
 	</section>
+	<section class="caja"><h2>Correo</h2>
+		<?php if (!empty($_SESSION['correo'])): ?>
+		<form method="post" action="/accion" class="formu"><?= $c ?><input type="hidden" name="a" value="correo_ok">
+			<p>Código enviado a <b><?= h($_SESSION['correo']) ?></b></p>
+			<label>Código<input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required></label>
+			<button class="btn primario">Guardar correo</button></form>
+		<?php else: ?>
+		<form method="post" action="/accion" class="formu"><?= $c ?><input type="hidden" name="a" value="codigo">
+			<label>Correo<input name="correo" type="email" autocomplete="email" value="<?= h($u['correo']) ?>" required></label>
+			<button class="btn primario">Enviarme un código</button></form>
+		<?php endif ?>
+	</section>
+	<?php if ($u['pass_hash']): ?>
 	<section class="caja"><h2>Cambiar contraseña</h2>
 		<form method="post" action="/accion" class="formu"><?= $c ?><input type="hidden" name="a" value="pass">
 			<label>Actual<input type="password" name="actual" autocomplete="current-password" required></label>
 			<label>Nueva<input type="password" name="nueva" autocomplete="new-password" minlength="8" required></label>
 			<button class="btn primario">Cambiar</button></form>
 	</section>
+	<?php endif ?>
 	</div>
 	<?php pagina('Perfil', ob_get_clean(), '/perfil');
+}
+
+function pag_entrar(): never {
+	if (isset($_GET['otro'])) { unset($_SESSION['correo']); ir('/entrar'); }
+	$correo = $_SESSION['correo'] ?? '';
+	$c = csrf();
+	ob_start(); ?>
+	<div class="entrar">
+		<img src="/assets/icono.svg" alt="" width="72">
+		<h1>Gundam-IABase</h1>
+		<?php if ($correo): ?>
+		<form method="post" action="/accion" class="formu"><?= $c ?><input type="hidden" name="a" value="entrar_codigo">
+			<p>Código enviado a <b><?= h($correo) ?></b></p>
+			<label>Código<input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required autofocus></label>
+			<?php if (!fila('SELECT id FROM usuarios WHERE correo = ?', [$correo])): ?>
+			<label>Tu nombre<input name="nombre" autocomplete="nickname" minlength="2" maxlength="30" required></label>
+			<?php endif ?>
+			<button class="btn primario">Entrar</button>
+			<a href="/entrar?otro">Usar otro correo</a>
+		</form>
+		<?php else: ?>
+		<form method="post" action="/accion" class="formu"><?= $c ?><input type="hidden" name="a" value="codigo">
+			<label>Correo<input name="correo" type="email" autocomplete="email" required autofocus></label>
+			<button class="btn primario">Enviarme un código</button>
+		</form>
+		<details><summary>Con usuario y contraseña</summary>
+			<form method="post" action="/accion" class="formu"><?= $c ?><input type="hidden" name="a" value="entrar">
+				<label>Usuario<input name="nombre" autocomplete="username" required></label>
+				<label>Contraseña<input name="pass" type="password" autocomplete="current-password" required></label>
+				<button class="btn">Entrar</button>
+			</form>
+		</details>
+		<?php endif ?>
+	</div>
+	<?php pagina('Entrar', ob_get_clean());
 }
 
 function pag_guia(): never {

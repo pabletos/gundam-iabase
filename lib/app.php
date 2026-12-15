@@ -13,6 +13,7 @@ const ESTADOS = ['deseado' => 'Deseado', 'sin_montar' => 'Sin montar', 'montando
 const CAMPOS_KIT = ['jan', 'nombre', 'nombre_ja', 'gama', 'escala', 'serie', 'numero', 'fecha', 'pvp_yen', 'limitada', 'pbandai', 'variante',
 	'imagen_url', 'url_oficial', 'url_dalong', 'origen'];
 const DIAS_PRECIO = 7;
+const CORREO = RAIZ . '/.data/correo.php';
 
 function db(): SQLite3 {
 	static $db = null;
@@ -90,6 +91,7 @@ function migrar_v2(SQLite3 $db, int $version): void {
 		$db->exec('COMMIT');
 	}
 	if ($version < 3) migrar_v3($db);
+	if ($version < 4) migrar_v4($db);
 }
 
 /** Pone una sola vez las imágenes de la semilla (lib/imagenes_semilla.php) a los kits que no tienen imagen ni fotos. */
@@ -105,6 +107,19 @@ function migrar_v3(SQLite3 $db): void {
 		}
 		$db->exec('PRAGMA user_version = 3');
 	}
+	$db->exec('COMMIT');
+}
+
+/** Versión 4: la gente entra con un código que le llega al correo, sin invitación. */
+function migrar_v4(SQLite3 $db): void {
+	$db->exec('BEGIN IMMEDIATE');
+	if ((int)$db->querySingle('PRAGMA user_version') < 4) $db->exec(<<<SQL
+		ALTER TABLE usuarios ADD COLUMN correo TEXT COLLATE NOCASE;
+		CREATE UNIQUE INDEX usuarios_correo ON usuarios(correo);
+		CREATE TABLE codigos(correo TEXT PRIMARY KEY COLLATE NOCASE, hash TEXT NOT NULL, intentos INTEGER NOT NULL DEFAULT 0,
+			creado TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+		PRAGMA user_version = 4;
+		SQL);
 	$db->exec('COMMIT');
 }
 
@@ -265,3 +280,31 @@ function guardar_foto(string $ruta_tmp): string {
 }
 
 function aleatorio(int $bytes = 24): string { return bin2hex(random_bytes($bytes)); }
+
+/** Manda un código de 6 cifras a un correo: uno por minuto como mucho a cada correo y 30 por hora en total. */
+function mandar_codigo(string $correo): bool {
+	if (fila("SELECT 1 FROM codigos WHERE correo = ? AND creado > datetime('now', '-1 minute')", [$correo])) return true;
+	if (valor("SELECT COUNT(*) FROM codigos WHERE creado > datetime('now', '-1 hour')") >= 30) return false;
+	$codigo = (string)random_int(100000, 999999);
+	q('INSERT OR REPLACE INTO codigos(correo, hash) VALUES (?, ?)', [$correo, password_hash($codigo, PASSWORD_DEFAULT)]);
+	return enviar_correo($correo, "$codigo es tu código de Gundam-IABase", "<p>Tu código para entrar en Gundam-IABase es <b>$codigo</b>.</p><p>Caduca en 15 minutos.</p>");
+}
+
+function codigo_valido(string $correo, string $codigo): bool {
+	$f = fila("SELECT hash FROM codigos WHERE correo = ? AND intentos < 5 AND creado > datetime('now', '-15 minutes')", [$correo]);
+	if (!$f) return false;
+	if (!password_verify($codigo, $f['hash'])) { q('UPDATE codigos SET intentos = intentos + 1 WHERE correo = ?', [$correo]); return false; }
+	q('DELETE FROM codigos WHERE correo = ?', [$correo]);
+	return true;
+}
+
+/** Envía por el mailer configurado en .data/correo.php, que devuelve ['url' => ..., 'pass' => ...]. */
+function enviar_correo(string $para, string $asunto, string $html): bool {
+	['url' => $url, 'pass' => $pass] = require CORREO;
+	$respuesta = file_get_contents($url, false, stream_context_create(['http' => ['method' => 'POST', 'timeout' => 15, 'ignore_errors' => true,
+		'header' => 'Content-Type: application/x-www-form-urlencoded',
+		'content' => http_build_query(['pass' => $pass, 'from' => 'Gundam-IABase', 'to' => $para, 'subject' => $asunto, 'body' => $html])]]));
+	$ok = (bool)(json_decode((string)$respuesta, true)['success'] ?? false);
+	if (!$ok) error_log("mailer: no se envió a $para: $respuesta");
+	return $ok;
+}

@@ -246,7 +246,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--amarillo); 
 .entrar img { justify-self: center; }
 .entrar h1 { font-size: 2rem; }
 .entrar label { display: grid; gap: 5px; text-align: left; font-weight: 600; font-size: .88rem; }
-.entrar p { margin: 0; color: var(--apagado); } .pista { font-size: .86rem; }
+.entrar p { margin: 0; color: var(--apagado); }
+.entrar summary { cursor: pointer; color: var(--apagado); font-weight: 600; }
+.entrar details .formu { margin-top: 12px; }
+.entrar .formu > .btn { justify-self: stretch; }
 
 .guia-md { padding: 26px 30px; line-height: 1.65; max-width: 880px; }
 .guia-md h1 { font-size: 1.9rem; } .guia-md h2 { margin-top: 1.2em; }
