@@ -1,6 +1,7 @@
 <?php
 // Los formularios de la web: todos llegan por POST con el campo «a». Responden con JSON si vienen de fetch.
 declare(strict_types=1);
+require_once __DIR__ . '/imagenes.php';
 
 function acciones(): never {
 	if (!hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
@@ -82,7 +83,17 @@ function acciones(): never {
 				try { q('INSERT INTO fotos(kit_id, usuario_id, archivo) VALUES (?,?,?)', [$id, $uid, guardar_foto($_FILES['foto']['tmp_name'])]); }
 				catch (RuntimeException $e) { aviso(h($e->getMessage()), 'error'); }
 			}
-			aviso('Kit añadido al catálogo.'); ir("/kit/$id");
+			$fuente = empty($_FILES['foto']['tmp_name']) ? completar_imagen($id, $uid) : null;
+			aviso('Kit añadido al catálogo.' . ($fuente ? " Imagen encontrada automáticamente ($fuente)." : '')); ir("/kit/$id");
+
+		case 'kit_imagen':
+			// Buscar la imagen de un kit a mano (por si no se encontró al añadirlo o cambió algo en la ficha).
+			if (!fila('SELECT id FROM kits WHERE id = ?', [$kit])) ir('/');
+			if (time() - (int)($_SESSION['ultima_imagen'] ?? 0) < 10) { aviso('Espera unos segundos entre una búsqueda y otra.', 'error'); ir("/kit/$kit"); }
+			$_SESSION['ultima_imagen'] = time();
+			$fuente = completar_imagen($kit, $uid);
+			aviso($fuente ? "Imagen encontrada ($fuente)." : 'No he encontrado una imagen fiable. Puedes subir tu foto o pegar un enlace en «Editar ficha».', $fuente ? 'ok' : 'error');
+			ir("/kit/$kit");
 
 		case 'kit_editar':
 			if (!fila('SELECT id FROM kits WHERE id = ?', [$kit])) ir('/');

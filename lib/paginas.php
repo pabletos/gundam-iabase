@@ -119,6 +119,9 @@ function pag_kit(int $id): never {
 					<div><dt><?= $t ?></dt><dd><?= $t === 'Salida' ? $v : h((string)$v) ?></dd></div>
 				<?php endforeach ?>
 			</dl>
+			<?php if (!$k['imagen_url'] && !$fotos): ?>
+			<form method="post" action="/accion" class="enlinea"><?= $c ?><input type="hidden" name="a" value="kit_imagen"><input type="hidden" name="kit" value="<?= $id ?>"><button class="btn mini" title="Busca la imagen de la caja en tiendas y fichas">✨ Buscar imagen</button></form>
+			<?php endif ?>
 			<p class="enlaces">
 				<?php if ($k['url_oficial']): ?><a href="<?= h($k['url_oficial']) ?>" target="_blank" rel="noopener noreferrer">Ficha oficial ↗</a><?php endif ?>
 				<?php if ($k['url_dalong']): ?><a href="<?= h($k['url_dalong']) ?>" target="_blank" rel="noopener noreferrer">Dalong ↗</a><?php endif ?>

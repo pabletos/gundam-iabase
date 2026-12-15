@@ -105,6 +105,8 @@ function aplicar_propuesta(array $p) {
 		if ($dup = kit_duplicado($d)) return 'ya existe como kit ' . $dup['id'];
 		$d['origen'] = $d['origen'] ?? 'ia';
 		$kid = crear_kit($d, (int)$p['autor_id']);
+		static $buscadas = 0;
+		if (empty($d['imagen_url']) && $buscadas++ < 3) { require_once __DIR__ . '/imagenes.php'; completar_imagen($kid, (int)$p['autor_id']); } // pocas por tanda: cada búsqueda tarda unos segundos
 		q('UPDATE propuestas SET kit_id = ?, antes = ? WHERE id = ?', [$kid, '{"__nuevo":true}', $p['id']]);
 	}
 	return true;
