@@ -1,7 +1,8 @@
 <?php
-// Catálogo inicial: kits populares y los que salen en el grupo. Sin JAN ni imagen, que completan las IAs con propuestas.
+// Catálogo inicial: kits populares y los que salen en el grupo. Sin JAN; la imagen de la caja se busca sola (lib/imagenes.php), también en los que ya existían sin ella.
 // Solo añade los que no existen. Uso: sudo -u www-data php bin/semilla.php
 require __DIR__ . '/../lib/app.php';
+require __DIR__ . '/../lib/imagenes.php';
 
 $s00 = 'Mobile Suit Gundam 00'; $uc = 'Mobile Suit Gundam'; $ibo = 'Iron-Blooded Orphans'; $wfm = 'The Witch from Mercury';
 $kits = [
@@ -21,13 +22,14 @@ $kits = [
 	['Figure-rise Amplified', 'Omnimon', 'Digimon Adventure'], ['Figure-rise Amplified', 'Obelisk the Tormentor', 'Yu-Gi-Oh!'],
 ];
 $autor = (int)(valor("SELECT id FROM usuarios WHERE admin = 1 ORDER BY id LIMIT 1") ?? exit("Crea antes el admin con bin/usuario.php\n"));
-$n = 0;
+$n = 0; $img = 0;
 foreach ($kits as $k) {
 	[$d, $err] = limpiar_kit(['gama' => $k[0], 'nombre' => $k[1], 'serie' => $k[2], 'fecha' => $k[3] ?? null, 'variante' => $k[4] ?? null, 'origen' => 'semilla'], true);
 	$d = array_filter($d, fn($v) => $v !== null);
 	if ($err) { echo "$k[1]: " . implode(' ', $err) . "\n"; continue; }
-	if (kit_duplicado($d)) continue;
-	crear_kit($d, $autor);
-	$n++;
+	$id = kit_duplicado($d);
+	if (!$id) { $id = crear_kit($d, $autor); $n++; }
+	$id = is_array($id) ? (int)($id['id'] ?? 0) : (int)$id;
+	if ($id && completar_imagen($id, $autor)) { $img++; usleep(300000); }
 }
-echo "$n kits nuevos\n";
+echo "$n kits nuevos, $img con imagen encontrada\n";
