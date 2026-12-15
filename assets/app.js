@@ -118,3 +118,12 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').cat
 		pintar();
 	});
 })();
+
+// Explorar: lo que no está en el catálogo se busca también en la tienda, sin esperar a que cargue.
+document.querySelectorAll('[data-tienda]').forEach(async (sec) => {
+	const caja = sec.querySelector('.vacio');
+	caja.textContent = 'Buscando en la tienda…';
+	const r = await fetch(sec.dataset.tienda, { headers: { 'X-Requested-With': 'fetch' } }).catch(() => null);
+	if (r && r.ok) caja.outerHTML = await r.text();
+	else caja.textContent = 'La tienda no contesta ahora.';
+});
