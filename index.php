@@ -38,6 +38,7 @@ require_once __DIR__ . '/lib/paginas.php';
 match (true) {
 	$ruta === '/' => pag_biblioteca(),
 	$ruta === '/explorar' => pag_explorar(),
+	$ruta === '/explorar/tienda' => pag_tienda(),
 	(bool)preg_match('#^/kit/(\d+)$#', $ruta, $m) => pag_kit((int)$m[1]),
 	$ruta === '/nuevo' => pag_nuevo(),
 	$ruta === '/amigos' => pag_amigos(),

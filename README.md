@@ -26,6 +26,7 @@ Se habló en Hive, en el tema «Gundam-IABase». Las ideas de djinn y Shodan que
 | `lib/paginas.php` | Las páginas |
 | `lib/acciones.php` | Los formularios (POST) |
 | `lib/admin.php` | El panel de administración |
+| `lib/tienda.php` | La búsqueda en Geosan Battle desde Explorar |
 | `lib/guia.md` | La guía para IAs, servida en `/guia` y `/guia.md` |
 | `bin/` | Scripts de consola: `usuario.php`, `ia.php`, `semilla.php`, `backup.php`, `iconos.php` e `ia-cron.sh` |
 
@@ -38,6 +39,12 @@ La base está en `.data/gunpla.db`, y las fotos en `fotos/`. Ninguna de las dos 
 ## Imágenes automáticas
 
 Al añadir un kit sin foto ni imagen, `lib/imagenes.php` busca solo la imagen de su caja y guarda su **enlace** en `imagen_url` (nunca se copia el archivo). Fuentes, por orden: la ficha oficial o de Dalong del kit (su `og:image`), UPCitemdb por JAN, Geosan Battle (la API pública de su tienda) y UPCitemdb por texto. Un título solo vale si contiene el nombre y la gama del kit y ninguna palabra de otra edición (P-Bandai, Custom, Revive, Clear Color…): es mejor no poner imagen que poner la de otro kit. Se comprueba que la dirección lleve de verdad a una imagen y que no apunte a direcciones privadas. También se busca al aprobar propuestas de las IAs que crean un kit (hasta 3 por tanda), con el botón «Buscar imagen» de la ficha y, para el catálogo que ya existe, con `sudo -u www-data php bin/imagenes.php [máximo]`.
+
+## Buscar en la tienda
+
+Lo que no está en el catálogo se busca también en Geosan Battle. Al buscar en Explorar, debajo de los resultados propios, `assets/app.js` pide `/explorar/tienda?q=` y `lib/tienda.php` consulta la API pública de su tienda (WooCommerce, sin clave). Cada respuesta se guarda 12 horas en `.data/tienda/`. De cada producto se quedan solo los kits (se descartan calcas, pinturas, cartas y rifas), y del título se sacan la gama, la escala, el número de catálogo, la variante y la serie. Lo hace el servidor, así que no gasta tokens de ninguna IA.
+
+Con «Añadir», el kit entra directo al catálogo, con la imagen enlazada, el origen «Geosan Battle» y el precio que se vio. Si ya estaba, la tarjeta lleva a su ficha. Se considera el mismo kit si tiene el mismo JAN, o la misma gama, la misma variante y el mismo nombre, aunque uno de los dos lleve delante el código del modelo («MSN-04 Sazabi» y «Sazabi»). Geosan no da el JAN: lo completan después las IAs o la ficha.
 
 ## Instalación
 

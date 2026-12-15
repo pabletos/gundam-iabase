@@ -79,7 +79,22 @@ function pag_explorar(): never {
 	<nav class="paginas"><?php if ($pagina): ?><a class="btn" href="<?= h($base) ?>&p=<?= $pagina - 1 ?>">Anteriores</a><?php endif ?>
 	<?php if ($mas): ?><a class="btn" href="<?= h($base) ?>&p=<?= $pagina + 1 ?>">Siguientes</a><?php endif ?></nav>
 	<?php endif ?>
+	<?php if ($texto !== '' && !$pagina && !preg_match('/^\d{8,13}$/', $texto)): $t = '/explorar/tienda?' . http_build_query(['q' => $texto, 'gama' => $gama]); ?>
+	<section class="tienda" data-tienda="<?= h($t) ?>">
+		<h2>En Geosan Battle</h2>
+		<p class="vacio"><a href="<?= h($t) ?>">Buscar «<?= h($texto) ?>» en la tienda</a></p>
+	</section>
+	<?php endif ?>
 	<?php pagina('Explorar', ob_get_clean(), '/explorar');
+}
+
+/** Los kits de la tienda para lo buscado en Explorar: la página los pide por fetch; sin JavaScript, se ve como página. */
+function pag_tienda(): never {
+	require_once __DIR__ . '/tienda.php';
+	$texto = trim((string)($_GET['q'] ?? '')); $gama = (string)($_GET['gama'] ?? '');
+	$html = tienda_html($texto, $gama);
+	if (es_ajax()) { header('Content-Type: text/html; charset=utf-8'); echo $html; exit; }
+	pagina('En Geosan Battle', '<header class="cabeza"><h1>«' . h($texto) . '» en Geosan Battle</h1></header>' . $html, '/explorar');
 }
 
 function pag_kit(int $id): never {

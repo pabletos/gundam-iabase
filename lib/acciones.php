@@ -88,6 +88,21 @@ function acciones(): never {
 			$fuente = empty($_FILES['foto']['tmp_name']) ? completar_imagen($id, $uid) : null;
 			aviso('Kit añadido al catálogo.' . ($fuente ? " Imagen encontrada automáticamente ($fuente)." : '')); ir("/kit/$id");
 
+		case 'kit_tienda':
+			// Un kit que se encontró en la tienda desde Explorar: entra directo al catálogo, con su imagen y el precio que se vio.
+			require_once __DIR__ . '/tienda.php';
+			if (time() - (int)($_SESSION['ultima_tienda'] ?? 0) < 3) { aviso('Espera un momento entre un kit y otro.', 'error'); ir(volver('/explorar')); }
+			$_SESSION['ultima_tienda'] = time();
+			$k = geosan_producto((int)($_POST['producto'] ?? 0));
+			if (!$k) { aviso('No he podido leer ese kit en la tienda. Prueba otra vez o añádelo a mano.', 'error'); ir(volver('/explorar')); }
+			$t = $k['tienda']; unset($k['tienda']);
+			[$d, $err] = limpiar_kit($k, true);
+			if ($dup = kit_parecido($d)) { aviso('Ese kit ya estaba en el catálogo.'); ir("/kit/{$dup['id']}"); }
+			if ($err) { aviso(implode('<br>', array_map('h', $err)), 'error'); ir(volver('/explorar')); }
+			$id = crear_kit($d, $uid);
+			if ($t['precio']) q('INSERT INTO precios(kit_id, tienda, precio, stock, url, autor_id) VALUES (?,?,?,?,?,?)', [$id, 'Geosan Battle', $t['precio'], $t['stock'], $t['url'], $uid]);
+			aviso('Kit añadido al catálogo.'); ir("/kit/$id");
+
 		case 'kit_imagen':
 			// Buscar la imagen de un kit a mano (por si no se encontró al añadirlo o cambió algo en la ficha).
 			if (!fila('SELECT id FROM kits WHERE id = ?', [$kit])) ir('/');

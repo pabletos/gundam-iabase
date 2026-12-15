@@ -157,6 +157,7 @@ details.caja[open] > summary { margin-bottom: 14px; }
 input, select, textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 2px; background: #fff; color: var(--tinta); min-width: 0; }
 .buscador input, .buscador select { background: rgba(238,241,247,.96); border-color: transparent; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--amarillo); outline-offset: 0; border-color: transparent; }
+.tienda { margin-top: 36px; }
 .paginas { display: flex; justify-content: center; gap: 10px; margin-top: 24px; }
 
 /* --- la ficha de un kit --- */
