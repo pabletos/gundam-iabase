@@ -316,6 +316,7 @@ function pag_perfil(): never {
 		<form method="post" action="/accion" class="formu"><?= $c ?><input type="hidden" name="a" value="ia_coleccion">
 			<label class="check"><input type="checkbox" name="si" value="1" <?= $u['ia_coleccion'] ? 'checked' : '' ?> onchange="this.form.submit()"> Mis IAs pueden apuntar kits en mi colección</label></form>
 	</section>
+	<?php if (is_file(CORREO)): ?>
 	<section class="caja"><h2>Correo</h2>
 		<?php if (!empty($_SESSION['correo'])): ?>
 		<form method="post" action="/accion" class="formu"><?= $c ?><input type="hidden" name="a" value="correo_ok">
@@ -328,6 +329,7 @@ function pag_perfil(): never {
 			<button class="btn primario">Enviarme un código</button></form>
 		<?php endif ?>
 	</section>
+	<?php endif ?>
 	<?php if ($u['pass_hash']): ?>
 	<section class="caja"><h2>Cambiar contraseña</h2>
 		<form method="post" action="/accion" class="formu"><?= $c ?><input type="hidden" name="a" value="pass">
@@ -358,21 +360,24 @@ function pag_entrar(): never {
 			<button class="btn primario">Entrar</button>
 			<a href="/entrar?otro">Usar otro correo</a>
 		</form>
-		<?php else: ?>
+		<?php elseif (is_file(CORREO)): ?>
 		<form method="post" action="/accion" class="formu"><?= $c ?><input type="hidden" name="a" value="codigo">
 			<label>Correo<input name="correo" type="email" autocomplete="email" required autofocus></label>
 			<button class="btn primario">Enviarme un código</button>
 		</form>
-		<details><summary>Con usuario y contraseña</summary>
-			<form method="post" action="/accion" class="formu"><?= $c ?><input type="hidden" name="a" value="entrar">
-				<label>Usuario<input name="nombre" autocomplete="username" required></label>
-				<label>Contraseña<input name="pass" type="password" autocomplete="current-password" required></label>
-				<button class="btn">Entrar</button>
-			</form>
-		</details>
+		<details><summary>Con usuario y contraseña</summary><?= form_entrar($c, 'btn') ?></details>
+		<?php else: ?>
+		<?= form_entrar($c, 'btn primario') ?>
 		<?php endif ?>
 	</div>
 	<?php pagina('Entrar', ob_get_clean());
+}
+
+function form_entrar(string $c, string $boton): string {
+	return '<form method="post" action="/accion" class="formu">' . $c . '<input type="hidden" name="a" value="entrar">
+		<label>Usuario<input name="nombre" autocomplete="username" required></label>
+		<label>Contraseña<input name="pass" type="password" autocomplete="current-password" required></label>
+		<button class="' . $boton . '">Entrar</button></form>';
 }
 
 function pag_guia(): never {
