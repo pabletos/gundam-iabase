@@ -19,15 +19,9 @@ function pag_biblioteca(): never {
 	$tengo = array_sum($cuentas) - $cuentas['deseado'];
 	ob_start(); ?>
 	<header class="cabeza"><h1>Mi hangar</h1><a href="/nuevo" class="btn primario">Añadir un kit</a></header>
-	<div class="stats">
-		<div><b><?= $tengo ?></b><span class="chip e-sin_montar">en el hangar</span></div>
-		<div><b><?= $cuentas['montando'] ?></b><span class="chip e-montando">en la mesa</span></div>
-		<div><b><?= $cuentas['montado'] + $cuentas['pintado'] ?></b><span class="chip e-montado">terminados</span></div>
-		<div><b><?= $cuentas['deseado'] ?></b><span class="chip e-deseado">deseados</span></div>
-	</div>
 	<nav class="pestanas">
-		<a href="/" class="<?= $tab === 'mis' ? 'on' : '' ?>">Mis kits</a>
-		<a href="/?tab=deseos" class="<?= $tab === 'deseos' ? 'on' : '' ?>">Lista de deseos</a>
+		<a href="/" class="<?= $tab === 'mis' ? 'on' : '' ?>">Mis kits <small><?= $tengo ?></small></a>
+		<a href="/?tab=deseos" class="<?= $tab === 'deseos' ? 'on' : '' ?>">Lista de deseos <small><?= $cuentas['deseado'] ?></small></a>
 		<a href="/?tab=listas" class="<?= $tab === 'listas' ? 'on' : '' ?>">Listas</a>
 	</nav>
 	<?php if ($tab === 'mis'): ?>
@@ -59,7 +53,7 @@ function pag_biblioteca(): never {
 		<div class="listas">
 			<?php foreach ($listas as $l): ?><a href="/lista/<?= $l['id'] ?>" class="lista"><b><?= h($l['nombre']) ?></b><span><?= $l['n'] ?> kits</span></a><?php endforeach ?>
 			<form method="post" action="/accion" class="lista nueva"><?= csrf() ?><input type="hidden" name="a" value="lista_nueva"><input type="hidden" name="volver" value="/?tab=listas">
-				<input name="nombre" placeholder="Nueva lista (p. ej. «Para el verano»)" required><button class="btn">Crear</button></form>
+				<input name="nombre" placeholder="Nueva lista" required><button class="btn">Crear</button></form>
 		</div>
 	<?php endif ?>
 	<?php pagina('Hangar', ob_get_clean(), '/');
@@ -71,20 +65,19 @@ function pag_explorar(): never {
 	$pagina = max(0, (int)($_GET['p'] ?? 0));
 	$kits = buscar_kits($texto, ['gama' => $gama, 'serie' => $serie], 61, $pagina * 60);
 	$mas = count($kits) > 60; $kits = array_slice($kits, 0, 60);
-	$total = (int)valor('SELECT COUNT(*) FROM kits');
 	ob_start(); ?>
-	<header class="cabeza"><h1>Explorar</h1><span class="gris"><?= $total ?> kits en el catálogo</span></header>
+	<header class="cabeza"><h1>Explorar</h1></header>
 	<form class="buscador" method="get" action="/explorar">
-		<input type="search" name="q" value="<?= h($texto) ?>" placeholder="Busca «exia», «rx-78 mg», «barbatos» o un JAN" autofocus>
-		<button type="button" class="btn escanear" data-escanear="q" title="Escanear código de barras">▥</button>
+		<input type="search" name="q" value="<?= h($texto) ?>" placeholder="Nombre, gama o JAN" autofocus>
+		<button type="button" class="btn escanear" data-escanear="q" >Escanear</button>
 		<select name="gama" onchange="this.form.submit()"><?= opciones(gamas_usadas(), $gama, 'Todas las gamas') ?></select>
 		<select name="serie" onchange="this.form.submit()"><?= opciones(series(), $serie, 'Todas las series') ?></select>
 		<button class="btn primario">Buscar</button>
 	</form>
 	<?= rejilla($kits, $texto !== '' ? 'No hay nada con «' . h($texto) . '». <a href="/nuevo?nombre=' . urlencode($texto) . '">Añádelo al catálogo</a>.' : 'El catálogo está vacío. <a href="/nuevo">Añade el primero</a>.') ?>
 	<?php if ($pagina || $mas): $base = '/explorar?' . http_build_query(['q' => $texto, 'gama' => $gama, 'serie' => $serie]); ?>
-	<nav class="paginas"><?php if ($pagina): ?><a class="btn" href="<?= h($base) ?>&p=<?= $pagina - 1 ?>">← Anteriores</a><?php endif ?>
-	<?php if ($mas): ?><a class="btn" href="<?= h($base) ?>&p=<?= $pagina + 1 ?>">Más →</a><?php endif ?></nav>
+	<nav class="paginas"><?php if ($pagina): ?><a class="btn" href="<?= h($base) ?>&p=<?= $pagina - 1 ?>">Anteriores</a><?php endif ?>
+	<?php if ($mas): ?><a class="btn" href="<?= h($base) ?>&p=<?= $pagina + 1 ?>">Siguientes</a><?php endif ?></nav>
 	<?php endif ?>
 	<?php pagina('Explorar', ob_get_clean(), '/explorar');
 }
@@ -112,7 +105,7 @@ function pag_kit(int $id): never {
 			<div class="etiquetas"><?php if ($k['gama']): ?><span class="gama"><?= h($k['gama']) ?></span><?php endif ?>
 				<?= $k['pbandai'] ? '<span class="chip pb">P-Bandai</span>' : '' ?><?= $k['limitada'] ? '<span class="chip lim">Limitada</span>' : '' ?></div>
 			<h1><?= h($k['nombre']) ?></h1>
-			<?php if ($k['variante'] || $k['nombre_ja']): ?><p class="sub"><?= h(implode(' · ', array_filter([$k['variante'], $k['nombre_ja']]))) ?></p><?php endif ?>
+			<?php if ($k['variante'] || $k['nombre_ja']): ?><p class="sub"><?php if ($k['variante']): ?><span><?= h($k['variante']) ?></span><?php endif ?><?php if ($k['nombre_ja']): ?><span lang="ja"><?= h($k['nombre_ja']) ?></span><?php endif ?></p><?php endif ?>
 			<dl class="datos">
 				<?php foreach (['Serie' => $k['serie'], 'Escala' => $k['escala'], 'Número' => $k['numero'], 'Salida' => fecha_corta($k['fecha']),
 					'PVP Japón' => $k['pvp_yen'] ? number_format((int)$k['pvp_yen'], 0, ',', '.') . ' ¥' : '', 'JAN' => $k['jan']] as $t => $v): if (!$v) continue; ?>
@@ -120,7 +113,7 @@ function pag_kit(int $id): never {
 				<?php endforeach ?>
 			</dl>
 			<?php if (!$k['imagen_url'] && !$fotos): ?>
-			<form method="post" action="/accion" class="enlinea"><?= $c ?><input type="hidden" name="a" value="kit_imagen"><input type="hidden" name="kit" value="<?= $id ?>"><button class="btn mini" title="Busca la imagen de la caja en tiendas y fichas">✨ Buscar imagen</button></form>
+			<form method="post" action="/accion" class="enlinea"><?= $c ?><input type="hidden" name="a" value="kit_imagen"><input type="hidden" name="kit" value="<?= $id ?>"><button class="btn mini">Buscar imagen</button></form>
 			<?php endif ?>
 			<p class="enlaces">
 				<?php if ($k['url_oficial']): ?><a href="<?= h($k['url_oficial']) ?>" target="_blank" rel="noopener noreferrer">Ficha oficial ↗</a><?php endif ?>
@@ -133,7 +126,7 @@ function pag_kit(int $id): never {
 			</form>
 			<?php if ($mio): ?>
 			<form method="post" action="/accion" class="nota"><?= $c ?><input type="hidden" name="a" value="nota"><input type="hidden" name="kit" value="<?= $id ?>">
-				<textarea name="notas" rows="2" placeholder="Notas: pintura, piezas que faltan, dónde lo compraste…"><?= h($mio['notas']) ?></textarea><button class="btn mini">Guardar nota</button></form>
+				<textarea name="notas" rows="2" placeholder="Notas"><?= h($mio['notas']) ?></textarea><button class="btn mini">Guardar nota</button></form>
 			<?php endif ?>
 
 			<details class="en-listas"><summary>Añadir a una lista</summary>
@@ -163,7 +156,7 @@ function pag_kit(int $id): never {
 		</table>
 		<?php else: ?><p class="vacio">Sin precios de los últimos <?= DIAS_PRECIO ?> días.</p><?php endif ?>
 		<?php if ($viejos && !$precios): ?><p class="gris"><small>Antes: <?= implode(', ', array_map(fn($p) => h($p['tienda']) . ' ' . $eur($p['precio'] + ($p['envio'] ?? 0)) . ' (' . fecha_corta(substr($p['visto'], 0, 10)) . ')', $viejos)) ?></small></p><?php endif ?>
-		<?php if ($pet): ?><p class="pendiente">⏳ Precios pedidos el <?= fecha_corta(substr($pet['creado'], 0, 10)) ?>. Aparecerán aquí cuando una IA los busque.</p>
+		<?php if ($pet): ?><p class="pendiente">Precios pedidos el <?= fecha_corta(substr($pet['creado'], 0, 10)) ?></p>
 		<?php else: ?><form method="post" action="/accion"><?= $c ?><input type="hidden" name="a" value="peticion"><input type="hidden" name="kit" value="<?= $id ?>"><button class="btn primario">Buscar precios con mi IA</button></form><?php endif ?>
 	</section>
 
@@ -184,14 +177,14 @@ function pag_kit(int $id): never {
 				</figcaption></figure>
 			<?php endforeach ?>
 			<form method="post" action="/accion" enctype="multipart/form-data" class="subir"><?= $c ?><input type="hidden" name="a" value="foto"><input type="hidden" name="kit" value="<?= $id ?>">
-				<label><input type="file" name="foto" accept="image/*" onchange="this.form.submit()" hidden><span>📷<br>Sube la tuya</span></label></form>
+				<label><input type="file" name="foto" accept="image/*" onchange="this.form.submit()" hidden><span>Subir foto</span></label></form>
 		</div>
 	</section>
 
 	<details class="caja" id="editar"><summary><h2>Editar ficha</h2></summary>
 		<?php if ($props): ?><p class="pendiente"><?= $props ?> cambio(s) propuesto(s) por IAs esperando revisión<?= $u['admin'] ? ' en <a href="/admin#propuestas">Admin</a>' : '' ?>.</p><?php endif ?>
 		<?= form_kit($k, 'kit_editar') ?>
-		<p class="gris"><small>Añadido por <?= h($k['creador'] ?? '¿?') ?> (<?= h($k['origen'] ?? '') ?>) el <?= fecha_corta(substr($k['creado'], 0, 10)) ?><?= $k['editado'] ? ' · editado por ' . h($k['editor']) . ' el ' . fecha_corta(substr($k['editado'], 0, 10)) : '' ?></small></p>
+		<p class="gris"><small>Añadido por <?= h($k['creador'] ?? '¿?') ?> (<?= h($k['origen'] ?? '') ?>) el <?= fecha_corta(substr($k['creado'], 0, 10)) ?><?= $k['editado'] ? ', editado por ' . h($k['editor']) . ' el ' . fecha_corta(substr($k['editado'], 0, 10)) : '' ?></small></p>
 		<?php if ($u['admin']): ?><form method="post" action="/accion"><?= $c ?><input type="hidden" name="a" value="kit_borrar"><input type="hidden" name="kit" value="<?= $id ?>"><button class="btn peligro mini" data-confirmar="Se borra el kit del catálogo, con sus fotos y precios, y de todas las colecciones. ¿Seguro?">Borrar kit</button></form><?php endif ?>
 	</details>
 	<?php pagina($k['nombre'], ob_get_clean(), '/explorar');
@@ -206,7 +199,7 @@ function form_kit(array $k, string $accion): string {
 		<input type="hidden" name="a" value="<?= $accion ?>"><?php if (!empty($k['id'])): ?><input type="hidden" name="kit" value="<?= (int)$k['id'] ?>"><?php endif ?>
 		<label class="ancho">Código JAN (el de barras de la caja)
 			<span class="con-boton"><input name="jan" value="<?= $v('jan') ?>" inputmode="numeric" pattern="\d{13}" placeholder="4573102…" data-jan>
-			<button type="button" class="btn escanear" data-escanear="jan">▥ Escanear</button></span>
+			<button type="button" class="btn escanear" data-escanear="jan">Escanear</button></span>
 			<small class="jan-ok"></small></label>
 		<label class="ancho">Nombre<input name="nombre" value="<?= $v('nombre') ?>" required placeholder="Gundam Exia"></label>
 		<label>Gama<select name="gama" data-gama><?= opciones($gamas, $k['gama'] ?? '', '—') ?></select></label>
@@ -235,7 +228,7 @@ function form_kit(array $k, string $accion): string {
 function pag_nuevo(): never {
 	$k = $_SESSION['form'] ?? array_intersect_key($_GET, array_flip(['nombre', 'jan'])); unset($_SESSION['form']);
 	$cuerpo = '<header class="cabeza"><h1>Añadir un kit</h1></header>
-		<p class="gris">Escanea el código de barras de la caja o escribe el JAN: si el kit ya está en el catálogo, se abre su ficha.</p><div class="caja">' . form_kit($k, 'kit_nuevo') . '</div>';
+		<div class="caja">' . form_kit($k, 'kit_nuevo') . '</div>';
 	pagina('Añadir', $cuerpo, '/nuevo');
 }
 
@@ -274,7 +267,7 @@ function pag_amigo(string $nombre): never {
 	$a = fila("SELECT * FROM usuarios WHERE nombre = ? AND tipo = 'humano' AND activo = 1", [$nombre]);
 	if (!$a) ir('/amigos');
 	ob_start(); ?>
-	<header class="cabeza"><h1>La colección de <?= h($a['nombre']) ?></h1><a href="/amigos" class="btn">← Amigos</a></header>
+	<header class="cabeza"><h1>La colección de <?= h($a['nombre']) ?></h1><a href="/amigos" class="btn">Amigos</a></header>
 	<?php foreach (['montando' => 'Montando', 'sin_montar' => 'En la estantería', 'montado' => 'Montados', 'pintado' => 'Pintados', 'deseado' => 'Quiere'] as $e => $t):
 		$kits = filas('SELECT k.* FROM coleccion c JOIN kits k ON k.id = c.kit_id WHERE c.usuario_id = ? AND c.estado = ? ORDER BY c.actualizado DESC', [$a['id'], $e]);
 		if (!$kits) continue; ?>
