@@ -82,11 +82,18 @@ function encaje_titulo(array $k, string $titulo): int {
 	if (!$t) return 0;
 	$nombre = array_values(array_diff(pasar_a_palabras((string)$k['nombre']), ['the', 'of', 'de']));
 	if (!$nombre) return 0;
-	foreach ($nombre as $w) if (!in_array($w, $t, true)) return 0;
+	// Los códigos de modelo se escriben juntos o separados («GF13» y «GF 13», «RX78» y «RX-78»): con cifras, basta con que salgan seguidos.
+	$junto = implode('', $t);
+	foreach ($nombre as $w) if (!in_array($w, $t, true) && !(preg_match('/\d/', $w) && str_contains($junto, $w))) return 0;
 	if (!empty($k['gama'])) {
 		$gama = pasar_a_palabras((string)$k['gama']);
 		// «HG» también es HGCE, HGUC, HGBF…: la tienda pone la línea detrás.
-		foreach ($gama as $w) if (!in_array($w, $t, true) && !($w === 'hg' && array_filter($t, fn($x) => str_starts_with($x, 'hg')))) return 0;
+		// Las tiendas abrevian algunas gamas: «Full Mechanics» es «FM», «Figure-rise Standard» es «FRS», «Real Grade» es «RG»…
+		$siglas = ['full mechanics' => 'fm', 'figure rise standard' => 'frs', 'figure rise amplified' => 'fra', 'real grade' => 'rg', 'master grade' => 'mg',
+			'perfect grade' => 'pg', 'high grade' => 'hg', 'entry grade' => 'eg', 'super deformed' => 'sd'];
+		$sigla = $siglas[implode(' ', $gama)] ?? null;
+		if (!($sigla && in_array($sigla, $t, true)))
+			foreach ($gama as $w) if (!in_array($w, $t, true) && !($w === 'hg' && array_filter($t, fn($x) => str_starts_with($x, 'hg')))) return 0;
 	}
 	$variante = array_values(array_diff(pasar_a_palabras((string)($k['variante'] ?? '')), ['ver']));
 	foreach ($variante as $w) if (!in_array($w, $t, true)) return 0;
@@ -132,14 +139,21 @@ function img_upc_jan(array $k): ?string {
 
 function img_geosan(array $k): ?string {
 	// Se busca solo por el nombre (la tienda no encuentra nada si se le da también la gama) y se filtra aquí.
-	$d = http_json('https://geosanbattle.com/wp-json/wc/store/v1/products?per_page=30&_fields=name,images&search=' . urlencode((string)$k['nombre']), 8.0, 1500000);
-	$mejor = null; $nota = IMG_MIN - 1;
-	foreach ($d ?? [] as $p) {
-		$n = encaje_titulo($k, (string)($p['name'] ?? ''));
-		$u = $p['images'][0]['src'] ?? null;
-		if ($u && $n > $nota) { $nota = $n; $mejor = (string)$u; }
+	// Si no sale con el nombre entero, se repite sin el código de modelo («GF13-050NSW Nobell Gundam» → «Nobell Gundam»): la tienda
+	// lo escribe a su manera («GF 13-050NSW») y su buscador no lo encuentra; el encaje de abajo sigue exigiendo el código.
+	$nombre = (string)$k['nombre'];
+	$sin_codigo = trim(preg_replace('/\s+/', ' ', preg_replace('/\S*\d\S*/', '', $nombre)));
+	foreach (array_unique(array_filter([$nombre, $sin_codigo])) as $consulta) {
+		$d = http_json('https://geosanbattle.com/wp-json/wc/store/v1/products?per_page=30&_fields=name,images&search=' . urlencode($consulta), 8.0, 1500000);
+		$mejor = null; $nota = IMG_MIN - 1;
+		foreach ($d ?? [] as $p) {
+			$n = encaje_titulo($k, (string)($p['name'] ?? ''));
+			$u = $p['images'][0]['src'] ?? null;
+			if ($u && $n > $nota) { $nota = $n; $mejor = (string)$u; }
+		}
+		if ($mejor) return $mejor;
 	}
-	return $mejor;
+	return null;
 }
 
 function img_upc_texto(array $k): ?string {
