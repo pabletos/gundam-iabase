@@ -74,6 +74,15 @@ function acciones_admin(string $a, array $u): never {
 			if ($hechas) aviso($hechas . ($a === 'propuesta_ok' ? ' aprobada(s).' : ' rechazada(s).'));
 			ir('/admin#propuestas');
 
+		case 'propuesta_deshacer':
+			$p = fila("SELECT * FROM propuestas WHERE id = ? AND estado = 'aprobada'", [$id]);
+			if (!$p) { aviso('Esa propuesta no está aprobada.', 'error'); ir('/admin#aprobadas'); }
+			$r = deshacer_propuesta($p, $uid);
+			if ($r !== true) { aviso('Propuesta ' . $id . ': ' . h($r), 'error'); ir('/admin#aprobadas'); }
+			q("UPDATE propuestas SET estado = 'deshecha', revisado_por = ?, revisado = CURRENT_TIMESTAMP WHERE id = ?", [$uid, $id]);
+			aviso('Propuesta ' . $id . ' deshecha.');
+			ir('/admin#aprobadas');
+
 		case 'sugerencia_vista':
 			q("UPDATE sugerencias SET estado = 'vista' WHERE id = ?", [$id]);
 			ir('/admin#sugerencias');
@@ -89,13 +98,47 @@ function aplicar_propuesta(array $p) {
 	if ($p['kit_id']) {
 		if (!fila('SELECT id FROM kits WHERE id = ?', [$p['kit_id']])) return 'el kit ya no existe';
 		if ($dup = kit_duplicado($d + fila('SELECT * FROM kits WHERE id = ?', [$p['kit_id']]), (int)$p['kit_id'])) return 'chocaría con el kit ' . $dup['id'];
+		$actual = fila('SELECT * FROM kits WHERE id = ?', [$p['kit_id']]);
+		q('UPDATE propuestas SET antes = ? WHERE id = ?', [json_encode(array_intersect_key($actual, $d), JSON_UNESCAPED_UNICODE), $p['id']]);
 		editar_kit((int)$p['kit_id'], $d, (int)$p['autor_id']);
 	} else {
 		if ($dup = kit_duplicado($d)) return 'ya existe como kit ' . $dup['id'];
 		$d['origen'] = $d['origen'] ?? 'ia';
 		$kid = crear_kit($d, (int)$p['autor_id']);
-		q('UPDATE propuestas SET kit_id = ? WHERE id = ?', [$kid, $p['id']]);
+		q('UPDATE propuestas SET kit_id = ?, antes = ? WHERE id = ?', [$kid, '{"__nuevo":true}', $p['id']]);
 	}
+	return true;
+}
+
+/**
+ * Deshace una propuesta ya aprobada. Un cambio vuelve a los valores de antes, salvo que alguien haya tocado
+ * esos campos después; un kit nuevo se borra, salvo que ya esté en la colección de alguien o en una lista.
+ * Devuelve true o el motivo por el que no se puede.
+ */
+function deshacer_propuesta(array $p, int $uid) {
+	$kid = (int)$p['kit_id'];
+	$kit = $kid ? fila('SELECT * FROM kits WHERE id = ?', [$kid]) : null;
+	if (!$kit) return 'el kit ya no existe';
+	$datos = json_decode($p['datos'], true) ?: [];
+	if ($p['antes'] === null) return 'se aprobó antes de que se guardaran los valores anteriores';
+	$antes = json_decode($p['antes'], true) ?: [];
+	if (!empty($antes['__nuevo'])) {
+		if (valor('SELECT COUNT(*) FROM coleccion WHERE kit_id = ?', [$kid]) || valor('SELECT COUNT(*) FROM lista_kits WHERE kit_id = ?', [$kid]))
+			return 'ya está en la colección o en una lista de alguien';
+		registrar($uid, 'deshacer_propuesta', "kit:$kid", $kit);
+		foreach (filas('SELECT archivo FROM fotos WHERE kit_id = ?', [$kid]) as $f) foreach (['', '_m'] as $sufijo) @unlink(FOTOS . "/{$f['archivo']}$sufijo.webp");
+		q('UPDATE propuestas SET kit_id = NULL WHERE id = ?', [$p['id']]); // para que el borrado del kit no se lleve esta propuesta (quedará como «deshecha»)
+		q('DELETE FROM precios WHERE kit_id = ?', [$kid]);
+		q('DELETE FROM kits WHERE id = ?', [$kid]);
+		return true;
+	}
+	[$limpio] = limpiar_kit($datos, false);
+	foreach ($limpio as $campo => $v) {
+		if ((string)($kit[$campo] ?? '') !== (string)$v) return "«{$campo}» se cambió después de aprobar esta propuesta";
+	}
+	if ($dup = kit_duplicado($antes + $kit, $kid)) return 'chocaría con el kit ' . $dup['id'];
+	editar_kit($kid, $antes, $uid);
+	registrar($uid, 'deshacer_propuesta', "kit:$kid", $antes);
 	return true;
 }
 
@@ -112,6 +155,8 @@ function pag_admin(): never {
 	$humanos = array_filter($usuarios, fn($x) => $x['tipo'] === 'humano');
 	$props = filas("SELECT p.*, u.nombre AS autor, k.nombre AS kit_nombre FROM propuestas p JOIN usuarios u ON u.id = p.autor_id
 		LEFT JOIN kits k ON k.id = p.kit_id WHERE p.estado = 'pendiente' ORDER BY p.id LIMIT 200");
+	$aprobadas = filas("SELECT p.*, u.nombre AS autor, k.nombre AS kit_nombre FROM propuestas p JOIN usuarios u ON u.id = p.autor_id
+		LEFT JOIN kits k ON k.id = p.kit_id WHERE p.estado = 'aprobada' ORDER BY p.revisado DESC, p.id DESC LIMIT 20");
 	$sugs = filas("SELECT s.*, u.nombre AS autor FROM sugerencias s JOIN usuarios u ON u.id = s.autor_id ORDER BY s.estado = 'vista', s.id DESC LIMIT 50");
 	$cambios = filas('SELECT c.*, u.nombre FROM cambios c LEFT JOIN usuarios u ON u.id = c.usuario_id ORDER BY c.id DESC LIMIT 80');
 	ob_start(); ?>
@@ -177,6 +222,18 @@ function pag_admin(): never {
 			<?php endforeach ?>
 		</form>
 		<?php endif ?>
+	</section>
+
+	<section class="caja" id="aprobadas">
+		<h2>Propuestas aprobadas <small>las últimas 20, con opción de deshacer</small></h2>
+		<?php if (!$aprobadas): ?><p class="vacio">Todavía no hay ninguna.</p><?php endif ?>
+		<?php foreach ($aprobadas as $p): ?>
+			<div class="propuesta"><div>
+				<b><?= str_contains((string)$p['antes'], '__nuevo') ? 'Kit nuevo:' : 'Cambio en' ?> <?= $p['kit_nombre'] ? '<a href="/kit/' . $p['kit_id'] . '">' . h($p['kit_nombre']) . '</a>' : 'kit borrado' ?></b>
+				<span class="gris">de <?= h($p['autor']) ?>, aprobada <?= h(substr((string)$p['revisado'], 0, 16)) ?></span>
+				<?php if ($p['kit_nombre']): ?><form method="post" action="/accion" class="enlinea" onsubmit="return confirm('¿Deshacer esta propuesta?')"><?= $c ?><input type="hidden" name="id" value="<?= $p['id'] ?>"><button name="a" value="propuesta_deshacer" class="btn mini">Deshacer</button></form><?php endif ?>
+			</div></div>
+		<?php endforeach ?>
 	</section>
 
 	<section class="caja" id="sugerencias">
