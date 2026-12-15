@@ -1,0 +1,7 @@
+# Solo fotos: nada se ejecuta aquí.
+<FilesMatch ".*">
+	Require all denied
+</FilesMatch>
+<FilesMatch "\.webp$">
+	Require all granted
+</FilesMatch>

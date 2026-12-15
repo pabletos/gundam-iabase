@@ -1,0 +1,3 @@
+.data/
+fotos/*
+!fotos/.htaccess
