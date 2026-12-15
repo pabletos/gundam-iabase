@@ -300,6 +300,7 @@ function codigo_valido(string $correo, string $codigo): bool {
 
 /** Envía por el mailer configurado en .data/correo.php, que devuelve ['url' => ..., 'pass' => ...]. */
 function enviar_correo(string $para, string $asunto, string $html): bool {
+	if (!is_file(CORREO)) return false;
 	['url' => $url, 'pass' => $pass] = require CORREO;
 	$respuesta = file_get_contents($url, false, stream_context_create(['http' => ['method' => 'POST', 'timeout' => 15, 'ignore_errors' => true,
 		'header' => 'Content-Type: application/x-www-form-urlencoded',
