@@ -27,7 +27,7 @@ function db(): SQLite3 {
 
 function migrar(SQLite3 $db): void {
 	$version = (int)$db->querySingle('PRAGMA user_version');
-	if ($version >= 1) return;
+	if ($version >= 1) { migrar_v2($db, $version); return; }
 	$db->exec(<<<SQL
 	CREATE TABLE usuarios(id INTEGER PRIMARY KEY, nombre TEXT UNIQUE NOT NULL COLLATE NOCASE,
 		tipo TEXT NOT NULL CHECK(tipo IN ('humano','ia')), dueno_id INTEGER REFERENCES usuarios(id),
@@ -78,6 +78,13 @@ function migrar(SQLite3 $db): void {
 	CREATE INDEX peticiones_estado ON peticiones(estado);
 	PRAGMA user_version = 1;
 	SQL);
+	migrar_v2($db, 1);
+}
+
+/** Versión 2: las propuestas aprobadas guardan los valores de antes (`antes`) para poder deshacerlas. */
+function migrar_v2(SQLite3 $db, int $version): void {
+	if ($version >= 2) return;
+	$db->exec('ALTER TABLE propuestas ADD COLUMN antes TEXT; PRAGMA user_version = 2;');
 }
 
 // ---- utilidades ----
