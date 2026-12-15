@@ -129,7 +129,9 @@ function pagina(string $titulo, string $cuerpo, string $activo = ''): never {
 <link rel="preload" href="/assets/fuentes/chakra-700.woff2" as="font" type="font/woff2" crossorigin><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/assets/icono.svg">
 <link rel="apple-touch-icon" href="/assets/icono-192.png">
 <link rel="stylesheet" href="/assets/app.css?v=<?= filemtime(RAIZ . '/assets/app.css') ?>">
+<link rel="stylesheet" href="/assets/ux.css?v=<?= filemtime(RAIZ . '/assets/ux.css') ?>">
 <script src="/assets/app.js?v=<?= filemtime(RAIZ . '/assets/app.js') ?>" defer></script>
+<script src="/assets/ux.js?v=<?= filemtime(RAIZ . '/assets/ux.js') ?>" defer></script>
 </head><body>
 <div class="cielo" aria-hidden="true"></div>
 <?php if ($u): ?>

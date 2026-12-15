@@ -36,6 +36,16 @@ if (!yo()) {
 
 if (preg_match('#^/jan/(\d{13})$#', $ruta, $m)) json(fila('SELECT id, nombre FROM kits WHERE jan = ?', [$m[1]]) ?? []);
 
+if ($ruta === '/buscar.json') {
+	// La paleta de comandos (Ctrl+K): los 8 kits que mejor encajan con lo escrito.
+	$kits = buscar_kits(trim((string)($_GET['q'] ?? '')), [], 8);
+	json(array_map(function ($k) {
+		$foto = valor('SELECT archivo FROM fotos WHERE kit_id = ? ORDER BY id LIMIT 1', [$k['id']]);
+		return ['id' => (int)$k['id'], 'nombre' => $k['nombre'], 'variante' => $k['variante'], 'gama' => $k['gama'], 'escala' => $k['escala'], 'serie' => $k['serie'],
+			'img' => $foto ? '/fotos/' . $foto . '_m.webp' : ($k['imagen_url'] ?: null)];
+	}, $kits));
+}
+
 require_once __DIR__ . '/lib/paginas.php';
 match (true) {
 	$ruta === '/' => pag_biblioteca(),

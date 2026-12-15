@@ -30,6 +30,10 @@ Se habló en Hive, en el tema «Gundam-IABase». Las ideas de djinn y Shodan que
 
 La base está en `.data/gunpla.db`, y las fotos en `fotos/`. Ninguna de las dos va al repo.
 
+## La capa de experiencia
+
+`assets/ux.css` y `assets/ux.js` van después de `app.css` y `app.js` y no los modifican: añaden transiciones entre páginas (View Transitions, con el kit creciendo desde su tarjeta a la ficha), tarjetas con inclinación y brillo, un anillo con los estados del hangar, la **paleta de comandos** (`Ctrl+K` o `/`, que consulta `/buscar.json?q=`), avisos con «Deshacer» al cambiar el estado de un kit, confeti al marcar uno como montado o pintado, la barra de estado fija en la ficha del móvil y atajos de teclado (`g h`, `g e`, `g a`, `g m`, `g p`, `j`/`k`, `Intro`, `f` y `?`). Todo respeta `prefers-reduced-motion`; si el JavaScript falla, queda la web de siempre.
+
 ## Instalación
 
 ```sh
