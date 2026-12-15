@@ -84,7 +84,10 @@ function migrar(SQLite3 $db): void {
 /** Versión 2: las propuestas aprobadas guardan los valores de antes (`antes`) para poder deshacerlas. */
 function migrar_v2(SQLite3 $db, int $version): void {
 	if ($version >= 2) return;
-	$db->exec('ALTER TABLE propuestas ADD COLUMN antes TEXT; PRAGMA user_version = 2;');
+	// Dentro de una transacción y releyendo la versión: si dos peticiones llegan a la vez tras desplegar, solo una migra.
+	$db->exec('BEGIN IMMEDIATE');
+	if ((int)$db->querySingle('PRAGMA user_version') < 2) $db->exec('ALTER TABLE propuestas ADD COLUMN antes TEXT; PRAGMA user_version = 2;');
+	$db->exec('COMMIT');
 }
 
 // ---- utilidades ----

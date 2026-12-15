@@ -136,6 +136,7 @@ function deshacer_propuesta(array $p, int $uid) {
 	foreach ($limpio as $campo => $v) {
 		if ((string)($kit[$campo] ?? '') !== (string)$v) return "«{$campo}» se cambió después de aprobar esta propuesta";
 	}
+	if ($dup = kit_duplicado($antes + $kit, $kid)) return 'chocaría con el kit ' . $dup['id'];
 	editar_kit($kid, $antes, $uid);
 	registrar($uid, 'deshacer_propuesta', "kit:$kid", $antes);
 	return true;
