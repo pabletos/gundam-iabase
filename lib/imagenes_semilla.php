@@ -1,0 +1,37 @@
+<?php
+// Imágenes de caja de los kits de la semilla (bin/semilla.php), encontradas con lib/imagenes.php y comprobadas una a una.
+// migrar_v3 las pone en los kits que existan con ese nombre y no tengan imagen ni fotos propias, para que el catálogo salga con ellas sin buscar nada.
+// Clave: «gama|nombre|variante». Solo enlaces: las imágenes no se copian.
+return [
+	'HG|Gundam Exia|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/158_720_s_mzsupeojx6jstrfoy1s0ymzgnn6y.jpg',
+	'HG|Gundam Kyrios|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/158_723_s_5owu59309l1wum6vyynq01i6wzr0.jpg',
+	'HG|Gundam Dynames|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/158_722_s_qun2q1bbu57cxps7nfky0uc8jowi.jpg',
+	'HG|Gundam Virtue|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/156_1830_o_1bblr1gbj18b0litl5d1iqp1eof2i.jpg',
+	'HG|00 Raiser|' => 'https://geosanbattle.com/wp-content/uploads/2026/06/158_3596_s_j3iks0rle3y6lm5c6rbprp54dura.webp',
+	'RG|Gundam Exia|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/158_1091_s_sfkus4l626d21sjizl6w2qfuuoic.jpg',
+	'MG|Gundam Exia|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/158_1918_s_d3lrrjr8od6yw3ez86h1wk9dedes.jpg',
+	'RG|RX-78-2 Gundam|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/ban963280_0.jpg',
+	'RG|RX-78-2 Gundam|Ver.2.0' => 'https://geosanbattle.com/wp-content/uploads/2026/05/RG-40-1.jpg',
+	'MG|RX-78-2 Gundam|Ver.3.0' => 'https://geosanbattle.com/wp-content/uploads/2026/05/157_923_o_1fdonk95l1kmj1vgbs0f1011ehm2n.jpg',
+	'RG|Nu Gundam|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/192_3280_s_neujlgip5d92zvyqqq4gaj86omat.jpg',
+	'MG|Nu Gundam|Ver.Ka' => 'https://geosanbattle.com/wp-content/uploads/2026/05/1591623-53752-78-pristine.jpg',
+	'RG|Hi-Nu Gundam|' => 'https://geosanbattle.com/wp-content/uploads/2026/11/1316933-37066-94-pristine.webp',
+	'RG|Sazabi|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/189_2947_s_mn6hlngknu3y196dqnviqe63vnv5.jpg',
+	'MG|Sazabi|Ver.Ka' => 'https://geosanbattle.com/wp-content/uploads/2026/05/155_1012_s_yl0pfjk38u178wm9o5grcj9kwdga.jpg',
+	'RG|Unicorn Gundam|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/192_2017_s_as6n819e4eillpkfzuqqfwr481x3.jpg',
+	'PG|Unicorn Gundam|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/PG-160-UNICOR-GUNDAM-FULL-PSYCHO-FRAME-PROTOTYPE-MOBILE-SUIT-GEOSAN-BATTLE.jpg',
+	'RG|Freedom Gundam|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/ban971625_0_1485108831.jpg',
+	'RG|Strike Freedom Gundam|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/196_973_s_v4n7ep538aoy1e6d95nj7w3viis1.jpg',
+	'RG|Aile Strike Gundam|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/ban969492_1.jpg',
+	'HG|Mighty Strike Freedom Gundam|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/HGSF-08-1.jpg',
+	'RG|Wing Gundam Zero|EW' => 'https://geosanbattle.com/wp-content/uploads/2026/05/ban994380_0_1484509457.jpg',
+	'HG|Gundam Barbatos|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/HG-IRON-BLOODED-ORPHANS-001-1.jpg',
+	'HG|Gundam Barbatos Lupus Rex|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/HG-IRON-BLOODED-ORPHANS-033-1.jpg',
+	'HG|Gundam Aerial|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/HG-THE-WITCH-FROM-MERCURY-1-144-GUNDAM-AERIAL-No-03-GEOSAN-BATTLE-.jpg',
+	'HG|Gundam Aerial Rebuild|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/193_5238_s_x79to5rahv280kcd71nm2e660avx.jpg',
+	'HG|Gundam Calibarn|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/193_5527_s_jr8or13rd4jqx8ehxexll17bmgd8.jpg',
+	'HG|GQuuuuuuX|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/191_6417_o_1ihfc9aah1ebg1ugct9onasphm3g.jpg',
+	'Figure-rise Standard|WarGreymon|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/DIGIMON-WARGREYMON-FIGURE-RISE-STANDARD-GEOSAN-BATTLE.jpg',
+	'Figure-rise Standard|MetalGarurumon|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/DIGIMON-METALGARURUMON-FIGURE-RIS-STANDARDGEOSAN-BATTLE-3.jpg',
+	'Figure-rise Amplified|Obelisk the Tormentor|' => 'https://geosanbattle.com/wp-content/uploads/2026/05/cTrZjvLwQ6m3xlwo.jpg',
+];

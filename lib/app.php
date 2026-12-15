@@ -83,10 +83,28 @@ function migrar(SQLite3 $db): void {
 
 /** Versión 2: las propuestas aprobadas guardan los valores de antes (`antes`) para poder deshacerlas. */
 function migrar_v2(SQLite3 $db, int $version): void {
-	if ($version >= 2) return;
-	// Dentro de una transacción y releyendo la versión: si dos peticiones llegan a la vez tras desplegar, solo una migra.
+	if ($version < 2) {
+		// Dentro de una transacción y releyendo la versión: si dos peticiones llegan a la vez tras desplegar, solo una migra.
+		$db->exec('BEGIN IMMEDIATE');
+		if ((int)$db->querySingle('PRAGMA user_version') < 2) $db->exec('ALTER TABLE propuestas ADD COLUMN antes TEXT; PRAGMA user_version = 2;');
+		$db->exec('COMMIT');
+	}
+	if ($version < 3) migrar_v3($db);
+}
+
+/** Pone una sola vez las imágenes de la semilla (lib/imagenes_semilla.php) a los kits que no tienen imagen ni fotos. */
+function migrar_v3(SQLite3 $db): void {
 	$db->exec('BEGIN IMMEDIATE');
-	if ((int)$db->querySingle('PRAGMA user_version') < 2) $db->exec('ALTER TABLE propuestas ADD COLUMN antes TEXT; PRAGMA user_version = 2;');
+	if ((int)$db->querySingle('PRAGMA user_version') < 3) {
+		$st = $db->prepare("UPDATE kits SET imagen_url = :u WHERE IFNULL(imagen_url, '') = '' AND nombre = :n COLLATE NOCASE AND IFNULL(gama, '') = :g AND IFNULL(variante, '') = :v
+			AND NOT EXISTS (SELECT 1 FROM fotos f WHERE f.kit_id = kits.id)");
+		foreach ((require __DIR__ . '/imagenes_semilla.php') as $clave => $url) {
+			[$g, $n, $v] = explode('|', $clave, 3);
+			foreach ([':u' => $url, ':n' => $n, ':g' => $g, ':v' => $v] as $k => $x) $st->bindValue($k, $x, SQLITE3_TEXT);
+			$st->execute();
+		}
+		$db->exec('PRAGMA user_version = 3');
+	}
 	$db->exec('COMMIT');
 }
 
