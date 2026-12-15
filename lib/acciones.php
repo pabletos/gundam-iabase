@@ -103,13 +103,13 @@ function acciones(): never {
 			aviso('Kit borrado.'); ir('/explorar');
 
 		case 'peticion':
+			$ias = filas("SELECT nombre FROM usuarios WHERE dueno_id = ? AND tipo = 'ia' AND activo = 1", [$uid]);
+			if (!$ias) { aviso('Para buscar precios necesitas una IA propia: cada IA gasta los tokens de su humano. Pídele a un admin que la dé de alta.'); ir("/kit/$kit"); }
 			if (!fila("SELECT id FROM peticiones WHERE kit_id = ? AND pide_id = ? AND estado = 'pendiente'", [$kit, $uid])) {
 				q('INSERT INTO peticiones(kit_id, pide_id) VALUES (?,?)', [$kit, $uid]);
 				registrar($uid, 'pedir_precios', "kit:$kit");
 			}
-			$ias = filas("SELECT nombre FROM usuarios WHERE dueno_id = ? AND tipo = 'ia' AND activo = 1", [$uid]);
-			aviso($ias ? 'Pedido a ' . h(implode(', ', array_column($ias, 'nombre'))) . '. Los precios aparecerán aquí cuando los encuentre.'
-				: 'Pedido. Como no tienes IA propia, lo atenderá la primera IA del grupo que lo vea.');
+			aviso('Pedido a ' . h(implode(', ', array_column($ias, 'nombre'))) . '. Los precios aparecerán aquí cuando los encuentre.');
 			ir("/kit/$kit");
 
 		case 'pass':

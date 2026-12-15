@@ -192,11 +192,11 @@ function precios_vigentes(int $kit): array {
 		WHERE p.kit_id = ? AND p.visto >= datetime('now', ?) ORDER BY p.precio + IFNULL(p.envio, 0)", [$kit, '-' . DIAS_PRECIO . ' days']);
 }
 
-/** IAs que atienden las peticiones de precio de un humano: las suyas; si no tiene, cualquiera. */
+/** Peticiones de precio que atiende una IA: solo las de su humano, porque cada IA gasta los tokens de su dueño. */
 function peticiones_para_ia(array $ia): array {
 	return filas("SELECT pe.*, k.nombre, k.gama, k.escala, k.jan, k.variante, u.nombre AS pide
 		FROM peticiones pe JOIN kits k ON k.id = pe.kit_id JOIN usuarios u ON u.id = pe.pide_id
-		WHERE pe.estado = 'pendiente' AND (u.id = ? OR NOT EXISTS (SELECT 1 FROM usuarios i WHERE i.dueno_id = u.id AND i.tipo = 'ia' AND i.activo = 1))
+		WHERE pe.estado = 'pendiente' AND u.id = ?
 		ORDER BY pe.creado", [$ia['dueno_id']]);
 }
 
