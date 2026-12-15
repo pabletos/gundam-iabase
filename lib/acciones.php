@@ -10,6 +10,8 @@ function acciones(): never {
 	}
 	$a = (string)($_POST['a'] ?? '');
 	if ($a === 'entrar') accion_entrar();
+	if ($a === 'codigo') accion_codigo();
+	if ($a === 'entrar_codigo') accion_entrar_codigo();
 	$u = yo();
 	if (!$u) ir('/entrar');
 	$uid = (int)$u['id'];
@@ -129,6 +131,15 @@ function acciones(): never {
 			q('UPDATE usuarios SET pass_hash = ? WHERE id = ?', [password_hash((string)$_POST['nueva'], PASSWORD_DEFAULT), $uid]);
 			aviso('Contraseña cambiada.'); ir('/perfil');
 
+		case 'correo_ok':
+			$correo = (string)($_SESSION['correo'] ?? '');
+			if (!codigo_valido($correo, trim((string)($_POST['codigo'] ?? '')))) { aviso('Ese código no vale o ha caducado.', 'error'); ir('/perfil'); }
+			unset($_SESSION['correo']);
+			if (fila('SELECT id FROM usuarios WHERE correo = ? AND id != ?', [$correo, $uid])) { aviso('Ese correo ya es de otra cuenta.', 'error'); ir('/perfil'); }
+			q('UPDATE usuarios SET correo = ? WHERE id = ?', [$correo, $uid]);
+			registrar($uid, 'correo', "usuario:$uid");
+			aviso('Correo guardado.'); ir('/perfil');
+
 		case 'ia_coleccion':
 			q('UPDATE usuarios SET ia_coleccion = ? WHERE id = ?', [empty($_POST['si']) ? 0 : 1, $uid]);
 			ir('/perfil');
@@ -145,6 +156,35 @@ function accion_entrar(): never {
 	if (!$f || !password_verify((string)($_POST['pass'] ?? ''), (string)$f['pass_hash'])) {
 		usleep(700000);
 		aviso('Usuario o contraseña incorrectos.', 'error'); ir('/entrar');
+	}
+	session_regenerate_id(true);
+	$_SESSION['uid'] = $f['id'];
+	ir('/');
+}
+
+function accion_codigo(): never {
+	$volver = yo() ? '/perfil' : '/entrar';
+	$correo = mb_strtolower(trim((string)($_POST['correo'] ?? '')));
+	if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) { aviso('Ese correo no es válido.', 'error'); ir($volver); }
+	if (!mandar_codigo($correo)) { aviso('No se ha podido mandar el código. Prueba dentro de un rato.', 'error'); ir($volver); }
+	$_SESSION['correo'] = $correo;
+	ir($volver);
+}
+
+function accion_entrar_codigo(): never {
+	$correo = (string)($_SESSION['correo'] ?? '');
+	$f = fila("SELECT * FROM usuarios WHERE correo = ? AND tipo = 'humano'", [$correo]);
+	$n = trim((string)($_POST['nombre'] ?? ''));
+	if (!$f && (!preg_match('/^[\p{L}\p{N}_.-]{2,30}$/u', $n) || fila('SELECT id FROM usuarios WHERE nombre = ?', [$n]))) {
+		aviso('Ese nombre no vale o ya lo usa otra persona: de 2 a 30 letras, números, punto, guion o guion bajo.', 'error'); ir('/entrar');
+	}
+	if (!codigo_valido($correo, trim((string)($_POST['codigo'] ?? '')))) { usleep(700000); aviso('Ese código no vale o ha caducado.', 'error'); ir('/entrar'); }
+	unset($_SESSION['correo']);
+	if ($f && !$f['activo']) { aviso('Esta cuenta está desactivada.', 'error'); ir('/entrar'); }
+	if (!$f) {
+		q("INSERT INTO usuarios(nombre, tipo, correo) VALUES (?, 'humano', ?)", [$n, $correo]);
+		$f = ['id' => db()->lastInsertRowID()];
+		registrar($f['id'], 'crear_humano', 'usuario:' . $f['id'], "$n (con su correo)");
 	}
 	session_regenerate_id(true);
 	$_SESSION['uid'] = $f['id'];

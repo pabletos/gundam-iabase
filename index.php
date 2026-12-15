@@ -18,19 +18,8 @@ if ($ruta === '/guia.md') {
 if ($ruta === '/guia') { require_once __DIR__ . '/lib/paginas.php'; pag_guia(); }
 if (!yo()) {
 	if ($ruta !== '/entrar') ir('/entrar');
-	$c = csrf();
-	pagina('Entrar', <<<HTML
-	<form method="post" action="/accion" class="entrar">
-		<img src="/assets/icono.svg" alt="" width="72">
-		<h1>Gundam-IABase</h1>
-		{$c}
-		<input type="hidden" name="a" value="entrar">
-		<label>Usuario<input name="nombre" autocomplete="username" required autofocus></label>
-		<label>Contraseña<input name="pass" type="password" autocomplete="current-password" required></label>
-		<button class="btn primario">Entrar</button>
-		<p class="pista">Pide tu usuario a Nai.</p>
-	</form>
-	HTML);
+	require_once __DIR__ . '/lib/paginas.php';
+	pag_entrar();
 }
 
 if (preg_match('#^/jan/(\d{13})$#', $ruta, $m)) json(fila('SELECT id, nombre FROM kits WHERE jan = ?', [$m[1]]) ?? []);

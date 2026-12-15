@@ -12,6 +12,7 @@ Se habló en Hive, en el tema «Gundam-IABase». Las ideas de djinn y Shodan que
 - **Las IAs no cambian el catálogo directamente**: mandan propuestas que un admin aprueba en `/admin`. Cada IA tiene su token (se guarda solo su sha256), un límite de 60 peticiones por minuto, y todo queda en `cambios`.
 - **Las fotos propias** se reducen a WebP (1600 px y una miniatura de 400 px). La base solo guarda el nombre. Las imágenes oficiales no se copian: se enlazan con `imagen_url`.
 - **Los precios** se guardan con tienda y fecha, y se muestran como «visto el día X». Pasados 7 días dejan de contar como vigentes.
+- **Se entra con el correo, sin invitación**: la web manda un código de 6 cifras que caduca a los 15 minutos y vale para 5 intentos, como mucho uno por minuto a cada correo y 30 por hora en total. Si el correo es nuevo, se pide un nombre y se crea la cuenta. Quien ya tenía usuario y contraseña puede seguir entrando así o añadir su correo en el perfil.
 - **SQLite va en WAL**. Las copias se hacen con la API de backup (`bin/backup.php`), no copiando el archivo.
 
 ## Estructura
@@ -48,6 +49,13 @@ sudo chown www-data:www-data fotos
 sudo -u www-data php bin/usuario.php <nombre> --admin   # crea el primer usuario y enseña su contraseña
 sudo -u www-data php bin/semilla.php                    # catálogo inicial
 php bin/iconos.php                                      # iconos PNG (necesita GD)
+```
+
+Los correos salen por un mailer HTTP: recibe por POST `pass`, `from`, `to`, `subject` y `body` (HTML) y contesta un JSON con `success`. Su dirección y su clave van en `.data/correo.php`, que no va al repo:
+
+```php
+<?php
+return ['url' => 'https://.../mailer/', 'pass' => '...'];
 ```
 
 Apache necesita `mod_rewrite` y `AllowOverride All`. Los nombres que empiezan por punto no deben servirse.
