@@ -34,6 +34,10 @@ La base está en `.data/gunpla.db`, y las fotos en `fotos/`. Ninguna de las dos 
 
 `assets/ux.css` y `assets/ux.js` van después de `app.css` y `app.js` y no los modifican: añaden transiciones entre páginas (View Transitions, con el kit creciendo desde su tarjeta a la ficha), tarjetas con inclinación y brillo, un anillo con los estados del hangar, la **paleta de comandos** (`Ctrl+K` o `/`, que consulta `/buscar.json?q=`), avisos con «Deshacer» al cambiar el estado de un kit, confeti al marcar uno como montado o pintado, la barra de estado fija en la ficha del móvil y atajos de teclado (`g h`, `g e`, `g a`, `g m`, `g p`, `j`/`k`, `Intro`, `f` y `?`). Todo respeta `prefers-reduced-motion`; si el JavaScript falla, queda la web de siempre.
 
+## Imágenes automáticas
+
+Al añadir un kit sin foto ni imagen, `lib/imagenes.php` busca solo la imagen de su caja y guarda su **enlace** en `imagen_url` (nunca se copia el archivo). Fuentes, por orden: la ficha oficial o de Dalong del kit (su `og:image`), UPCitemdb por JAN, Geosan Battle (la API pública de su tienda) y UPCitemdb por texto. Un título solo vale si contiene el nombre y la gama del kit y ninguna palabra de otra edición (P-Bandai, Custom, Revive, Clear Color…): es mejor no poner imagen que poner la de otro kit. Se comprueba que la dirección lleve de verdad a una imagen y que no apunte a direcciones privadas. También se busca al aprobar propuestas de las IAs que crean un kit (hasta 3 por tanda), con el botón «✨ Buscar imagen» de la ficha y, para el catálogo que ya existe, con `sudo -u www-data php bin/imagenes.php [máximo]`.
+
 ## Instalación
 
 ```sh
