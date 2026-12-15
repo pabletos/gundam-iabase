@@ -173,6 +173,18 @@ function buscar_kits(string $texto, array $filtros = [], int $limite = 60, int $
 	$texto = trim($texto);
 	if ($texto !== '') {
 		if (preg_match('/^\d{8,13}$/', $texto)) { $where[] = 'k.jan = ?'; $args[] = $texto; }
+		elseif (preg_match('/^([A-Za-z][A-Za-z\/]{0,11})?\s*#?\s*(\d{1,4})$/', $texto, $m)) {
+			// Número de modelo: «191», «#191», «HGUC 191», «HG191». Con gama o línea delante, solo esa; sin ella, cualquiera.
+			$n = (string)(int)$m[2];
+			$cola = array_unique([$n, str_pad($n, 2, '0', STR_PAD_LEFT), str_pad($n, 3, '0', STR_PAD_LEFT)]);
+			$por_numero = [];
+			foreach ($cola as $c) { $por_numero[] = "k.numero = ?"; $args[] = $c; $por_numero[] = "k.numero GLOB ?"; $args[] = "*[ #]$c"; }
+			$cond = '(' . implode(' OR ', $por_numero) . ')';
+			if (!empty($m[1])) { $cond .= ' AND (k.numero LIKE ? OR k.gama = ?)'; $args[] = $m[1] . '%'; $args[] = strtoupper($m[1]); }
+			else { $cond .= ' OR k.id IN (SELECT rowid FROM kits_fts WHERE kits_fts MATCH ?)'; $args[] = '"' . $m[2] . '"*'; } // un número suelto también puede ser parte del nombre o la escala
+			$cond = "($cond)";
+			$where[] = $cond;
+		}
 		else {
 			$terminos = preg_split('/[^\p{L}\p{N}]+/u', $texto, -1, PREG_SPLIT_NO_EMPTY);
 			if ($terminos) {
