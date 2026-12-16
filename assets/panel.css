@@ -1,0 +1,134 @@
+/* Gundam-IABase: el tema de panel. Va después de app.css y ux.css y se quita borrando su <link> en lib/web.php.
+   Sigue las maquetas de pabletos: fondo claro con una textura de papel muy suave, barra azul marino arriba (abajo en el
+   móvil), placas blancas con línea de panel que sigue las esquinas cortadas, rótulos en mayúscula cursiva, la gama en
+   amarillo, los rótulos de sección en una pestaña azul y la barra de estados como un indicador de pasos. */
+
+:root {
+	--papel: #f1efe8;
+	--casco: #fdfdfb;
+	--casco-2: #e6e8ee;
+	--linea: #c3c8d4;
+	--tenue: #66708d;
+	--azul-o: #1d47b8;
+	--barra: 56px;
+	color: var(--tinta); color-scheme: light;
+	background-color: var(--papel);
+	/* textura: grano fino y una retícula de plano casi invisible, todo dentro del CSS, sin pedir nada fuera */
+	background-image:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .09 0 0 0 0 .12 0 0 0 0 .23 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+		linear-gradient(rgba(24,32,58,.035) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(24,32,58,.035) 1px, transparent 1px);
+	background-size: 180px 180px, 64px 64px, 64px 64px;
+	background-attachment: fixed;
+}
+
+/* rótulos: mayúscula cursiva, con el tajo rojo al final del título */
+h1, h2, .kit-nombre, .btn, .pestanas a, .chip-f, .lateral a, .estados button, .datos dt, .gama { text-transform: uppercase; }
+h1, .kit-nombre, .btn.primario, .gama, .estados button.on { font-style: italic; }
+h1 { letter-spacing: 0; }
+main > .cabeza h1::after, .ficha h1::after { content: ""; display: inline-block; width: .16em; height: .62em; margin-left: .3em; background: var(--rojo); transform: skewX(-22deg); }
+
+/* la línea de panel con «///» al final, bajo cada cabecera */
+.cabeza { position: relative; padding-bottom: 14px; border-bottom: 1px solid var(--linea); }
+.cabeza::after { content: ""; position: absolute; right: 0; bottom: -5px; width: 34px; height: 9px;
+	background: repeating-linear-gradient(-60deg, var(--tinta) 0 2.5px, transparent 2.5px 7px) var(--papel); }
+.cabeza .gris, main > .gris, .seccion small { color: var(--tenue); }
+
+/* --- la barra: arriba en el ordenador, abajo en el móvil --- */
+.lateral a { border-radius: 0; }
+.lateral a.activo { background: none; box-shadow: inset 0 -3px 0 var(--amarillo); }
+@media (min-width: 761px) {
+	.lateral { inset: 0 0 auto 0; width: auto; height: var(--barra); flex-direction: row; align-items: stretch; gap: 2px; padding: 0 20px; background: var(--vacio); }
+	.lateral a { padding: 0 12px; font-size: .92rem; }
+	.lateral .marca { margin: 0 14px 0 0; padding: 0 22px 0 0; font-style: italic; text-transform: uppercase; box-shadow: none;
+		background: linear-gradient(var(--vacio), var(--vacio)) padding-box, linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)) right 14px / 1px calc(100% - 28px) no-repeat border-box; }
+	.lateral .marca img { width: 30px; height: 30px; }
+	.lateral .marca + a { margin-top: 0; }
+	.lateral .guia { margin: 0 270px 0 auto; }
+	main { margin: var(--barra) auto 0; max-width: 1320px; padding: 28px clamp(16px, 3vw, 40px) 70px; }
+	main.solo { margin-top: 0; }
+	.boton-buscar { top: 8px; right: 20px; left: auto; width: 240px; height: 40px; color: #c3cbe2; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+	.lateral a:not(.marca) > span { display: none; }
+	.lateral .guia { margin-right: 270px; }
+}
+@media (max-width: 760px) {
+	.lateral { background: var(--vacio); }
+	.lateral a { font-size: .68rem; }
+}
+
+/* --- la placa: blanca, con línea de panel que también recorre las esquinas cortadas --- */
+.caja, .kit, .lista, .amigo, .guia-md, .entrar, .ficha-img, .ficha-datos, .propuesta-caja { position: relative; }
+.caja::before, .kit::before, .lista::before, .amigo::before, .guia-md::before, .entrar::before, .ficha-img::before, .ficha-datos::before, .propuesta-caja::before {
+	content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border: 1px solid var(--linea);
+	background:
+		linear-gradient(to top right, transparent calc(50% - 1px), var(--linea) calc(50% - 1px) 50%, transparent 50%) top right / var(--chaflan) var(--chaflan) no-repeat,
+		linear-gradient(to top right, transparent calc(50% - 1px), var(--linea) calc(50% - 1px) 50%, transparent 50%) bottom left / var(--chaflan) var(--chaflan) no-repeat;
+	background-origin: border-box;
+}
+/* la esquina roja de cada tarjeta */
+.kit::after { content: ""; position: absolute; right: 0; bottom: 0; z-index: 2; width: 11px; height: 11px; background: var(--rojo); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.rejilla.compacta .kit::after { width: 8px; height: 8px; }
+
+/* --- tarjetas de kit --- */
+.kit { background: var(--casco); }
+.gama { background: var(--amarillo); color: var(--tinta); }
+.gama small { color: var(--tinta); font-style: normal; }
+.kit-txt { border-top: 1px solid var(--linea); }
+.kit-nombre { font-weight: 700; letter-spacing: .01em; }
+.kit-sub { text-transform: uppercase; font-size: .76rem; letter-spacing: .03em; }
+.chip[class*="e-"] { padding: 3px 10px; text-transform: uppercase; font-family: var(--rotulo); font-size: .74rem; letter-spacing: .03em;
+	background: color-mix(in srgb, var(--c) 18%, #fff); }
+
+/* --- pestañas y filtros --- */
+.pestanas { border-bottom: 1px solid var(--linea); }
+.pestanas a { color: var(--apagado); margin-bottom: -1px; }
+.pestanas a.on { color: var(--tinta); border-color: var(--rojo); }
+.pestanas small { display: inline-block; padding: 0 6px; background: var(--casco-2); color: var(--tinta); font-weight: 600; }
+.chip-f { color: var(--tinta); background: var(--casco); box-shadow: inset 0 0 0 1px #9aa3b8;
+	clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px)); }
+.chip-f small { display: inline-block; padding: 0 5px; background: var(--casco-2); color: var(--tinta); }
+.chip-f.on { background: var(--azul-o); color: #fff; box-shadow: none; }
+.chip-f.on small { background: rgba(255,255,255,.2); color: #fff; }
+.vista button { color: var(--tinta); background: var(--casco); box-shadow: inset 0 0 0 1px #9aa3b8; text-transform: uppercase; }
+.vista button:hover { background: var(--casco-2); }
+
+/* --- botones --- */
+.btn { letter-spacing: .02em; }
+.btn.primario { font-weight: 700; }
+
+/* --- buscador --- */
+.buscador { background: var(--papel); }
+.buscador input, .buscador select { background: #fff; border-color: var(--linea); }
+
+/* --- secciones: el rótulo va en una pestaña azul con el borde cortado y «///» a la derecha --- */
+.caja > h2, details.caja > summary h2 { display: inline-block; margin: -20px 0 16px -22px; padding: 7px 40px 7px 22px; font-style: italic;
+	background: var(--azul-o); color: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); }
+details.caja > summary h2 { margin-bottom: 0; }
+.caja::after { content: ""; position: absolute; top: 14px; right: 24px; width: 30px; height: 8px;
+	background: repeating-linear-gradient(-60deg, var(--tinta) 0 2.5px, transparent 2.5px 7px); opacity: .7; }
+
+/* --- la ficha --- */
+.ficha-datos { --chaflan: 20px; padding: 22px 24px; background: var(--casco); color: var(--tinta);
+	clip-path: polygon(0 0, calc(100% - var(--chaflan)) 0, 100% var(--chaflan), 100% 100%, var(--chaflan) 100%, 0 calc(100% - var(--chaflan))); }
+.ficha h1 { margin: 10px 0 4px; padding-bottom: 10px; border-bottom: 1px solid var(--tinta); }
+.ficha .sub { color: var(--apagado); }
+.datos { gap: 0; margin: 16px 0; padding-bottom: 14px; border-bottom: 1px solid var(--linea); }
+.datos > div { padding: 2px 16px; border-left: 1px solid var(--linea); }
+.datos > div:first-child { padding-left: 0; border-left: 0; }
+.datos dt { color: var(--apagado); font-size: .76rem; letter-spacing: .05em; }
+.enlaces a { color: var(--azul-o); }
+.en-listas summary { color: var(--apagado); }
+
+/* los estados, como los pasos de un indicador: el elegido en azul */
+.estados { gap: 0; }
+.estados button { margin-left: -6px; padding: 10px 22px 10px 24px; color: var(--tinta); background: var(--casco-2); box-shadow: none;
+	clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%); }
+.estados button:first-of-type { margin-left: 0; padding-left: 16px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); }
+.estados button:hover { background: #d6dae4; }
+.estados button.on { background: var(--azul-o); color: #fff; }
+.estados .quitar { margin-left: 8px; padding: 10px 14px; color: var(--apagado); clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px)); }
+@media (max-width: 760px) { .ficha .estados { background: var(--casco); } }
+
+@media (prefers-reduced-motion: reduce) { :root { background-attachment: scroll; } }

@@ -130,6 +130,7 @@ function pagina(string $titulo, string $cuerpo, string $activo = ''): never {
 <link rel="apple-touch-icon" href="/assets/icono-192.png">
 <link rel="stylesheet" href="/assets/app.css?v=<?= filemtime(RAIZ . '/assets/app.css') ?>">
 <link rel="stylesheet" href="/assets/ux.css?v=<?= filemtime(RAIZ . '/assets/ux.css') ?>">
+<link rel="stylesheet" href="/assets/panel.css?v=<?= filemtime(RAIZ . '/assets/panel.css') ?>">
 <script src="/assets/app.js?v=<?= filemtime(RAIZ . '/assets/app.js') ?>" defer></script>
 <script src="/assets/ux.js?v=<?= filemtime(RAIZ . '/assets/ux.js') ?>" defer></script>
 </head><body>
